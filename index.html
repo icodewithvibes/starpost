@@ -1521,6 +1521,28 @@ body:has(#panel:is(.memoryScene,.caseLook)[open]) :is(#hud,#anchors,#alerts){vis
  #inside .foldKeys button{height:3em;min-width:2.76em}
  #inside .fundFinish{display:grid;gap:.63em}
 }
+.keyBench{display:block;width:100%;max-height:clamp(100px,22dvh,166px);margin:0 auto .74em}
+#chipAngle{transition:transform .28s cubic-bezier(.25,.88,.31,1.19)}
+@media(prefers-reduced-motion:reduce){#chipAngle{transition:none}}
+#caseProp .row button{min-height:43px;flex:1}
+#inside .caseTimeline .evIcon{width:clamp(30px,5.5vmin,52px);flex:none}
+#inside .caseTimeline .evIcon svg{width:100%;height:auto}
+#inside .caseTimeline button{text-align:left;line-height:1.2}
+#inside .caseTimeline button b{flex:none}
+#inside .caseAssignment{padding:.7em;border-radius:.7em;background:#d7eae3;color:#14474b;font-weight:800}
+.compareNotes{border-top:1px dashed #bc8851;margin-top:1em;padding-top:.8em}
+.compareNotes h4{font:850 1.24em Book;margin:0 0 .55em}
+.compareNotes>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em}
+.compareNotes article{background:#fff6da;padding:.7em;border:1px solid #bb8855;border-radius:.8em;box-shadow:0 2px 0 #a3683140}
+.compareNotes article:last-child{background:#e4f1e7;border-color:#71a698}
+.compareNotes .residentFace{width:3em;height:3em;margin:auto}
+#inside .compareNotes article>*{display:block;text-align:center;overflow-wrap:anywhere}
+#inside .compareNotes strong{font:850 1.22em Book}
+#inside .compareNotes article p{font-size:.91em;margin:.53em 0 0;line-height:1.21;padding-top:.45em;border-top:1px dashed #80592675}
+#lastStep{padding:.68em;border-radius:14px;background:#fff6dd;border:1px solid #bd885a;text-align:center}
+#lastStep .row{margin-top:.55em}
+#lastStep small:empty{display:none}
+#lastStep button{flex:1;min-height:40px}
 
 /* Nell and Kit’s letter. The seals match the hand-held card in the opening. */
 .dispatchInvite,.dispatchWrap,.dispatchWax,.dispatchSeal{box-sizing:border-box;color:#194458}
@@ -18383,11 +18405,12 @@ function build(){
     const all=t>12.394
     const start=all?12.8:host?99:a.id?10.76:8.72
     const u=t-start
-    const i=u<.245?0:u<.851?1:2,kind=Number(seq[i])||0
-    const age=u-[0,.48,1.29][i]
+    const extended=seq.length===4&&!all
+    const i=u<.245?0:extended?u<.706?1:u<1.163?2:3:u<.851?1:2,kind=Number(seq[i])||0
+    const age=u-(extended?[0,.48,.935,1.39]:[0,.48,1.29])[i]
     const wave=gate(age,-.231,-.111,.069,.236)
     const sweep=kind===0?wave:0,heel=kind===1?wave:0,toe=kind===2?wave:0
-    const h=gate(age,-.231,-.107,-.092,0)*(.119+.034*i)+.047*gate(age,.047,.108,.128,.229)
+    const h=gate(age,-.231,-.107,-.092,0)*(.119+.034*min(i,2))+.047*gate(age,.047,.108,.128,.229)
     const lift=h*(reduced?.551:1)
     const sliding=sweep*(ease(age,-.057,.107)-.5)
     const slide=(reduced?.611:1)*sliding
@@ -33492,17 +33515,19 @@ function start(g,key,done){
  const voice=voices[key]
  if(voice)sound.decode(voice[0])
  const actions=(cues[key]||[]).map(a=>a.slice())
+ const phrases=[]
  if(key==='friday'){
-   const z=g.story.casefile?.taps||[]
+   const c=g.story.casefile
+   for(const i of [0,1])phrases.push((c?.taps?.[i]||'012')+(c?.lastSteps?.[i]||''))
    for(const [who,at] of [[0,8.72],[1,10.76],[2,12.8]]){
-     const seq=z[who]||'012'
-     for(const [j,t]of [0,.48,1.29].entries()){
+     const seq=phrases[who]||'012'
+     for(const [j,t]of (seq.length===4?[0,.48,.935,1.39]:[0,.48,1.29]).entries()){
        actions.push([at+t,'tap'+seq[j],who===2?.92:.62,who===1?1.15:who===0?.925:1.03,who===1?.42:who===0?-.42:0])
        if(who===2)actions.push([at+t+.024,'board',.96,.91])
      }
    }
  }
- const f={g,key,done,elapsed:0,voice,spoken:false,actions,nodes:new Set(),seq:'',lastTap:-12,paused:false,caption:'',showTaps:'',drawn:false}
+ const f={g,key,done,phrases,elapsed:0,voice,spoken:false,actions,nodes:new Set(),seq:'',lastTap:-12,paused:false,caption:'',showTaps:'',drawn:false}
  const practice=key==='listen',first=key==='audition'
  const controls=practice?'<div class="answerTap"><span id="tapNotes" aria-live="polite">Scuff · Heel · Toe or make up your own</span><div class="row">'+feet.map((n,i)=>btn('tapTuck',n,'music','filled',i)).join('')+'</div><div class="row">'+btn('caseRhythm','Hear again','rotate','mini')+btn('caseCheer','Cheer instead','cheer','mini')+'</div></div>':
  '<span id="beatHere" hidden></span><p id="nightCaption" aria-live="polite" hidden></p>'
@@ -33591,14 +33616,14 @@ function tick(g,dt){
  if(k==='audition'||k==='encore'||k==='friday'){
    const start=k!=='friday'?0:t>=12.8?12.8:t>=10.76?10.76:8.72
    const hits=f.actions.filter(a=>a[1].startsWith('tap')&&t>=a[0]&&a[0]>=start)
-   const line=hits.length&&t-hits.at(-1)[0]<1.19?hits.slice(-3).map(a=>feet[a[1].slice(-1)]).join('   ·   '):''
+   const line=hits.length&&t-hits.at(-1)[0]<1.19?hits.slice(k==='friday'?-4:-3).map(a=>feet[a[1].slice(-1)]).join('   ·   '):''
    if(line!==f.showTaps){f.showTaps=line;$('beatHere').textContent=line;$('beatHere').hidden=!line}
  }
 }
 function view(g,gl,low){
  if(!film||g!==film.g||ui.mode!=='memoryScene')return false
  const {key,elapsed,seq,lastTap}=film,draw=flashbacks[key]?S.recollection.draw:key==='friday'?S.memorial.draw:S.matinee.draw
- draw(gl,key,elapsed,low,prefs.motion,key==='friday'?{taps:g.story.casefile?.taps||[]}:{count:seq.length,age:elapsed-lastTap})
+ draw(gl,key,elapsed,low,prefs.motion,key==='friday'?{taps:film.phrases}:{count:seq.length,age:elapsed-lastTap})
  film.drawn=true
  return true
 }
@@ -33639,6 +33664,25 @@ const puzzles=[
 ]
 const suspects=[['flat','Clem','Was he at the window or at the counter?'],['print','Indigo','Was she still wearing the ink at nine?'],['lighthouse','Griff','Did he need to pull the rope?']]
 const times=[['before','Indigo runs out of the alley'],['bell','The fog bell covers two blows'],['after','The visitor escapes with the book']]
+const paperTrail=[['bills','The fund pays a second claim for lamp 47'],['carbon','Tuck posts a copy of both charges'],['glass','The original ledger vanishes from his desk']]
+const witnessTrail=[['clem',times[0][1]],['pip',times[1][1]],['glass',times[2][1]]]
+const paperSide=(g,i=g.me)=>!g.solo&&i===0
+const cleared=(c,i)=>!!(c.ordered||c.timelines&(1<<i))
+const questions=(g,i)=>paperSide(g,i)?[
+ ['Which charge did the thief want hidden?',['A second payment for one lamp','A railway ticket','A repair to the bell']],
+ ['Where did the money end up?',['A printer’s wages','A train for the toy shop','Room and board on account 17']]
+]:[
+ ['What was the motive?',['To hide a double payment','To hide a forged ticket','To conceal a broken fog bell']],
+ ['What breaks the alibi?',['A sleeve stained blue','A photograph taken at nine','A bell that rang by itself']]
+]
+function jointNotes(g,c){
+ if(!c.comparison||g.solo)return ''
+ return '<section class="compareNotes"><h4>Our last statements</h4><div>'+c.comparison.map(({id,choices},i)=>{
+   const name=suspects.find(s=>s[0]===id)[1],q=questions(g,i)
+   return '<article>'+S.faces.badge(id)+'<small>'+esc(role(g,i))+' chose</small><strong>'+name+'</strong>'+
+    q.map(([_,answers],j)=>'<p>'+esc(answers[+choices[j]])+'</p>').join('')+'</article>'
+ }).join('')+'</div><small>Compare the two accounts, then seal a new statement.</small>'+btn('caseRevise','Choose again','up','full mini')+'</section>'
+}
 const start=['glass','clock','carbon','clem','photo','indigo','bills','mabel','pip','woolly','griff','timer']
 const has=(c,k)=>Object.hasOwn(c?.clues||{},k)
 const ready=(c,p)=>p.ids.every(k=>has(c,k))
@@ -33712,7 +33756,7 @@ function board(mode,which){
    const objective=q?S.casefile.objective(g,g.me,n):null
    const offer=c.offers?.[1-g.me]
    if(offer)html+='<div class="nextSlip handoff"><div><strong>'+esc(who)+' pinned '+esc(clues[offer.k].title)+'</strong><p>Which clue would you put beside it?</p></div>'+btn('caseAcceptPin','Find a match','pin','filled mini')+'</div>'
-   html+='<div class="nextSlip"><div><strong>'+(q?esc(q.tag):f<3?'Everything’s here.':!c.ledger&&!c.ordered?'The missing money':'The last delivery')+'</strong><p>'+esc(q?objective.objective:f<3?'Connect the evidence that belongs together.':!c.ledger&&!c.ordered?'Match the second payment to a bank receipt.':c.ordered?'Compare your conclusions and sign a statement.':'Put the events in order, then name the killer.')+'</p></div>'+
+   html+='<div class="nextSlip"><div><strong>'+(q?esc(q.tag):f<3?'Everything’s here.':!c.ledger&&!c.ordered?'The missing money':'The last delivery')+'</strong><p>'+esc(q?objective.objective:f<3?'Connect the evidence that belongs together.':!c.ledger&&!c.ordered?'Match the second payment to a bank receipt.':cleared(c,g.me)?'Compare your conclusions and sign a statement.':paperSide(g)?'Trace the missing money, then name the killer.':'Put the events in order, then name the killer.')+'</p></div>'+
      (q?btn('caseLead','Follow lead','pin','mini filled',n):btn('caseTab',f<3?'Connect':'Reconstruct','arrow','filled',f<3?'1':'2'))+'</div>'+
      '<small>'+(g.solo?'Inspect a clue to read it again.':'You and '+esc(who)+' can split up. Every discovery goes into both books.')+'</small>'+
      '<div class="caseList">'+start.map(k=>{
@@ -33731,7 +33775,7 @@ function board(mode,which){
  }else{
    if(!done(c))html+='<article class="caseBrief"><h3>What will stand up in court?</h3><p>Get all twelve clues and connect the three pairs. Then put the evening in order.</p>'+btn('caseNext','Find the next gap','arrow','filled')+'</article>'
    else if(!c.ledger&&!c.ordered)html+=ledgerPage(g)
-   else if(!c.ordered)html+=g.bankOpened?sequence(g):receipt(g)
+   else if(!cleared(c,g.me))html+=g.bankOpened?sequence(g):receipt(g)
    else html+=suspectPage(g)
  }
  open(html,null,'casebook')
@@ -33740,7 +33784,7 @@ function board(mode,which){
  requestAnimationFrame(redraw)
  setTimeout(redraw,340)
 }
-function stamp(c){return JSON.stringify([c.phase,c.clues,c.links,c.ledger,c.ordered,c.votes,c.offers])}
+function stamp(c){return JSON.stringify([c.phase,c.clues,c.links,c.ledger,c.ordered,c.timelines,c.votes,c.comparison,c.offers])}
 function redraw(){
  const line=$('caseString'),area=$('pinField')
  if(!line||!area)return
@@ -33891,13 +33935,15 @@ function receipt(g){
  '<p class="inkSignature">Griff · Light keeper</p>'+
  '<p>Twenty-eight crowns for the keeper’s own room and board. The money came straight out of the storm fund.</p>'+
  '<p class="tuckNote">“I’ve put the two slips together. If I’m wrong, I’ll say so to his face.”<br>— Tuck</p>'+
- btn('caseSequence','Put the night in order','arrow','full filled')+'</section>'
+ (!g.solo?'<p class="caseAssignment">'+(paperSide(g)?'Papi, trace the paper trail. Gabriella has the witness accounts.':'Gabriella, check the witness accounts. Papi has the paper trail.')+'</p>':'')+
+ btn('caseSequence',paperSide(g)?'Follow the money':'Put the night in order','arrow','full filled')+'</section>'
 }
 commands.caseSequence=()=>{S.g.bankOpened=true;board(2)}
 commands.caseReceipt=()=>{S.g.bankOpened=false;board(2)}
 function sequence(g){
- return '<section class="caseBrief"><h3>Put the night back in order.</h3><p>Choose the earliest event first. Tap an event a second time to take it back.</p><div class="caseTimeline">'+
-  [2,0,1].map(i=>'<button class="btn '+(order.includes(i)?'filled':'')+'" data-cmd="caseTime" data-val="'+i+'"><b>'+(order.includes(i)?order.indexOf(i)+1:'·')+'</b>'+times[i][1]+'</button>').join('')+'</div>'+
+ const paper=paperSide(g),trail=paper?paperTrail:witnessTrail
+ return '<section class="caseBrief"><h3>'+(paper?'What did Tuck discover?':'Put the night back in order.')+'</h3><p>Choose the earliest event first. Tap again to take it back.</p><div class="caseTimeline">'+
+  (paper?[1,2,0]:[2,0,1]).map(i=>'<button class="btn '+(order.includes(i)?'filled':'')+'" data-cmd="caseTime" data-val="'+i+'"><b>'+(order.includes(i)?order.indexOf(i)+1:'·')+'</b>'+icon(trail[i][0])+'<span>'+trail[i][1]+'</span></button>').join('')+'</div>'+
   '<div class="row">'+btn('caseReceipt','Receipt','book','mini')+btn('caseReset','Start over','rotate','mini')+'<button class="btn filled" data-cmd="caseOrder" '+(order.length<3?'disabled':'')+'>Check the order</button></div><p role="status">'+esc(message)+'</p></section>'
 }
 commands.caseTime=n=>{const i=+n;order=order.includes(i)?order.filter(j=>j!==i):[...order,i];message='';board()}
@@ -33907,20 +33953,18 @@ function suspectPage(g){
  const c=file(g),vote=c.votes?.[g.me]||'',mate=1-g.me
  const other=c.votes?.[mate],sent=!!vote
  const turn=sent?'You chose '+suspects.find(s=>s[0]===vote)[1]+'.':other?role(g,mate)+' has chosen. Make your own call.':'Who came to take the book?'
- return '<section class="caseBrief"><h3>'+esc(turn)+'</h3><p>'+(sent?'Waiting for '+esc(role(g,mate))+' to seal a statement. You can still change your mind.':'The watch needs a name, a motive and evidence. You can read the file again.')+'</p><div class="suspectRow">'+
+ return '<section class="caseBrief"><h3>'+esc(turn)+'</h3><p>'+(sent?esc(role(g,mate))+(cleared(c,mate)?' can now seal a statement.':' is still reconstructing the '+(paperSide(g,mate)?'paper trail.':'witness accounts.'))+' You can still change your mind.':(paperSide(g)?'Tell the watch who benefited and where the money went.':'Give the watch a name, a motive and the evidence that breaks the alibi.'))+'</p><div class="suspectRow">'+
     suspects.map(([id,name])=>'<button data-cmd="caseAccuse" data-val="'+id+'" class="suspectCard '+(id===vote?'picked':'')+'">'+S.faces.badge(id)+'<b>'+name+'</b></button>').join('')+
-    '</div>'+(sent?btn('caseWithdraw','Take back my vote','back','mini'):'')+'<p role="status">'+esc(message)+'</p></section>'
+    '</div>'+(sent?btn('caseWithdraw','Take back my vote','back','mini'):'')+'<p role="status">'+esc(message)+'</p>'+jointNotes(g,c)+'</section>'
 }
 let suspect='',reason='',proof=''
 commands.caseAccuse=id=>{
  const who=suspects.find(x=>x[0]===id)
- if(!who||!own()?.ordered)return
+ if(!who||!own()||!cleared(own(),S.g.me))return
  suspect=id;reason='';proof=''
  open(header('Your statement','Why '+who[1]+'?','letter')+
- '<section class="testimony"><b>What was the motive?</b>'+
- ['To hide a double payment','To hide a forged ticket','To conceal a broken fog bell'].map((a,i)=>btn('caseReason',a,'','mini',i)).join('')+
- '<b>What breaks the alibi?</b>'+
- ['A shirt stained blue','A photograph taken at nine','A bell that rang by itself'].map((a,i)=>btn('caseProof',a,'','mini',i)).join('')+
+ '<section class="testimony">'+questions(S.g,S.g.me).map(([q,options],j)=>
+ '<b>'+q+'</b>'+(paperSide(S.g)?[2,0,1]:[0,1,2]).map(i=>btn(j?'caseProof':'caseReason',options[i],'','mini',i)).join('')).join('')+
  '<div id="reasonFeedback" role="status"></div></section><div class="row">'+btn('back','Go back','back','mini')+'<button data-cmd="caseSeal" id="caseSeal" class="btn filled" disabled>Seal statement</button></div>',()=>board(2),'casepage')
 }
 function markChoice(el){
@@ -33930,6 +33974,12 @@ function markChoice(el){
 commands.caseReason=(v,el)=>{reason=v;markChoice(el)}
 commands.caseProof=(v,el)=>{proof=v;markChoice(el)}
 commands.caseSeal=()=>{if(reason&&proof&&suspect)S.act('case','seal',[suspect,reason,proof].join('/'))}
+commands.caseRevise=()=>{
+ const list=$('inside').querySelector('.suspectRow')
+ if(!list)return
+ list.querySelector('button').focus({preventScroll:true})
+ $('inside').scrollTo({top:0,behavior:S.prefs.motion?'instant':'smooth'})
+}
 commands.caseWithdraw=()=>S.act('case','withdraw')
 function sync(g){
  if(ui.mode==='casebook'&&file(g)?.phase&&file(g).phase<3&&lastSeen!==stamp(file(g))){
@@ -33969,7 +34019,7 @@ function update(g,e){
  case 'ordered':
    sound.play('page')
    if(e.by===g.me)board(2)
-   else S.toast(role(g,e.by)+' put the events in order.',3800,true)
+   else S.toast(role(g,e.by)+(paperSide(g,e.by)?' traced the missing money.':' pieced together the witness accounts.'),3800,true)
    break
  case 'voted':
    if(e.by===g.me){message='';board(2)}
@@ -33977,7 +34027,16 @@ function update(g,e){
    break
  case 'different':
    message='Your statements disagree. Compare the three alibis, then choose again.'
-   if($('reasonFeedback')||ui.mode==='casebook'){board(2);S.toast('Your statements disagree. Compare the three alibis, then choose again.',4500)}
+   if($('reasonFeedback')||ui.mode==='casebook'){
+     board(2)
+     const notes=$('inside').querySelector('.compareNotes')
+     if(notes){
+       notes.tabIndex=-1
+       notes.focus({preventScroll:true})
+       notes.scrollIntoView({block:'start',behavior:S.prefs.motion?'instant':'smooth'})
+     }
+     S.toast('Different suspects. Compare your statements.',3900)
+   }
    else S.toast(message,4800,true)
    break
  }
@@ -33994,7 +34053,7 @@ function inspect(g,k){
   glass:memo('What broke loose?','The book is gone. Find the piece that could have come from somewhere else.',['A brass chip','The ink on the mat','A loose lens']),
   bills:memo('Indigo’s signature','Drag both bills into the light. Indigo crosses the middle of a capital I. Which one is missing that stroke?',['Left bill','Right bill'],'<div class="row">'+btn('caseLift','Tilt both bills','','mini filled')+btn('caseZoom','Look closer','eye','mini')+'</div>'),
   photo:memo('When was Clem here?','That’s the train at Tin Star Toys, across the square. Check the bottom of the photo.',['9:01 p.m.','8:59 p.m.','9:00 p.m.'],btn('caseZoom','Look closer','eye','mini')),
-  timer:memo('Does it still ring?','The winding key is heavy. One corner is broken. Try the fragment from Tuck’s desk.',null),
+  timer:memo('Does it still ring?','Turn the chip from Tuck’s desk until the broken edges fit together. Then test the bell.',null),
   carbon:memo('To my two dancers','The top page is blank. Rub the pencil across the letter to lift the impression beneath it.',null)
  }[k]
  if(!list)return
@@ -34008,6 +34067,32 @@ function inspect(g,k){
  if(!list.items)drawControl()
  if(k==='timer'&&has(c,'glass'))S.banter.line(g,'lumiGear')
 }
+// The little step in the enamel and the tooth on the chip share one outline.
+function keyBench(){
+ const cut='M-31 27 L-2 -6 6 -3 31 -27 31 27 Z'
+ return '<svg class="keyBench" viewBox="0 0 288 144" role="img" aria-label="The key is missing its lower right corner. The chip points up and left.">'+
+ '<rect x="1" y="1" width="286" height="142" rx="17" fill="#173f49"/>'+
+ '<path d="M22 18H266M22 126H266M146 25V119" stroke="#d8c894" stroke-opacity=".38" stroke-dasharray="3 5"/>'+
+ '<circle cx="210" cy="72" r="51" fill="#10313c" stroke="#cbab77" stroke-width="2"/>'+
+ '<path d="M40 10H112V66L87 90 79 87 50 120H40Z" fill="#22638a" stroke="#edbd71" stroke-width="4" stroke-linejoin="round"/>'+
+ '<path d="M76 20l7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ffdba3"/>'+
+ '<path transform="translate(81 93)" d="'+cut+'" fill="#d4ab6124" stroke="#ffeac6" stroke-dasharray="4 4"/>'+
+ '<path d="M125 95h20m-12-7-8 7 8 7" stroke="#ffeac6" stroke-width="3" fill="none"/>'+
+ '<g transform="translate(210 72)"><g id="chipAngle" style="transform:rotate(180deg)"><path d="'+cut+'" fill="#f3b65e" stroke="#ffdf92" stroke-width="3"/>'+
+ '<path d="M-23 23L-1 -1 7 2 27 -19 27 -8 8 10 0 6 -16 23Z" fill="#266597"/>'+
+ '<path d="M-10 23H26V0" stroke="#bc6e38" stroke-width="4" fill="none"/></g></g></svg>'+
+ '<div class="row">'+btn('caseRotate','Turn chip','rotate','mini')+btn('caseFit','Try fit','check','mini filled')+'</div>'
+}
+commands.caseRotate=()=>{
+ const t=trial
+ if(t?.k!=='timer'||t.fit||!$('chipAngle'))return
+ t.angle+=90
+ $('chipAngle').style.transform='rotate('+(180+t.angle)+'deg)'
+ const text='The square corner points '+['up and left','up and right','down and right','down and left'][(t.angle/90)%4]+'.'
+ $('caseExplain').textContent=text
+ $('chipAngle').closest('svg').setAttribute('aria-label','The key is missing its lower right corner. '+text)
+ sound.play('page')
+}
 function drawControl(){
  const {g,k,v,fit}=trial,c=file(g),d=$('caseProp')
  if(!d)return
@@ -34016,8 +34101,9 @@ function drawControl(){
    d.innerHTML='<div class="clockChoice">'+btn('caseMinute','−1 min','','mini','-1')+'<output>'+clock+'</output>'+btn('caseMinute','+1 min','','mini','1')+'</div>'+btn('caseFile','Set the true time','check','filled full')
  }else if(k==='timer'){
    const found=has(c,'glass')
+   if(found&&!fit){d.innerHTML=keyBench();return}
    d.innerHTML='<div class="windDemo '+(fit?'fitted':'')+'" style="--spin:'+v*90+'deg;--reach:'+(v>=3?'14px':'0px')+'">'+illustration('timer')+'<b>'+(fit?['8:57','8:58','8:59','9:00'][v]:'')+'</b></div>'+
-    (!found?btn('caseLead','Find the fragment','pin','filled','glass'):!fit?btn('caseFit','Compare the brass chip','star','filled full'):v<3?btn('caseTurn','Turn the wheel · '+(v+1)+'/3','rotate','filled full'):btn('caseFile','File the bell test','check','filled full'))
+    (!found?btn('caseLead','Find the fragment','pin','filled','glass'):v<3?btn('caseTurn','Turn the wheel · '+(v+1)+'/3','rotate','filled full'):btn('caseFile','File the bell test','check','filled full'))
  }else if(k==='carbon'){
    d.innerHTML='<div class="rubbing" id="rubbing"><div aria-hidden="true"><b>Bellweather · Storm Fund</b><br>47 &nbsp; Quay lamp &nbsp; 28 paid<br>47 &nbsp; Quay lamp &nbsp; 28 paid again<br><strong>Account 17 · Private</strong><small>Ask the printer. Keep this safe. — Tuck</small></div></div>'+
     btn('caseRub','Shade a line','edit','filled full')+btn('caseFile','Keep the carbon copy','book','filled full')
@@ -34090,8 +34176,14 @@ commands.caseMinute=n=>{
  $('caseExplain').textContent=''
 }
 commands.caseFit=()=>{
- if(!trial||!has(own(),'glass'))return
+ if(trial?.k!=='timer'||trial.fit||!has(own(),'glass'))return
+ if(trial.angle%360!==180){
+   trial.misses=(trial.misses||0)+1
+   $('caseExplain').textContent=trial.misses>1?'Turn the square corner down and right, then try the fit.':'The edges catch. Line up the step in the blue enamel.'
+   return
+ }
  trial.fit=true;drawControl();sound.play('stamp')
+ $('caseProp').querySelector('button')?.focus({preventScroll:true})
  $('caseExplain').textContent='A perfect match. Set the fragment aside. Test the wheel without it.'
 }
 commands.caseTurn=()=>{
@@ -34208,6 +34300,11 @@ function handle(g,who,id,v,queue){
    return
  }
  if(c.phase===3){
+    if(id==='lastStep'&&typeof v==='string'&&/^[012]$/.test(v)){
+      c.lastSteps??=['','']
+      c.lastSteps[who]=v
+      return tell('fourth',{note:v})
+    }
     if(id==='memorial'){c.friday=(c.friday||0)|both;return say('curtain')}
     return
  }
@@ -34270,12 +34367,15 @@ function handle(g,who,id,v,queue){
    c.ledger=true
    return tell('paid')
  }
+ // Each courier can file a statement as soon as their own reconstruction
+ // is complete. Old saves with a finished timeline retain both permissions.
  if(id==='order'){
-   if(v!=='012')return tip('Clem saw the printer leave before the bell. What had the visitor come to take?')
-   c.phase=2;c.ordered=true
+   if(c.ordered||c.timelines&bit(who))return
+   if(v!=='012')return tip(!g.solo&&who===0?'Tuck needed the ledger to make the copy. What did he spot in it first?':'Clem saw the printer leave before the bell. What had the visitor come to take?')
+   c.phase=2;c.timelines=(c.timelines||0)|both;c.ordered=c.timelines===3
    return tell('ordered')
  }
- if(!c.ordered)return
+ if(!c.ordered&&!(c.timelines&bit(who)))return
  if(id==='withdraw'){c.votes[who]='';c.details[who]='';return tell('voted',{withdraw:true})}
  if(id==='seal'){
    const [person,motive,proof]=String(v).split('/')
@@ -34285,6 +34385,7 @@ function handle(g,who,id,v,queue){
    if(!c.votes[other])return tell('voted')
    const same=c.votes[other]===person,reasons=c.details
    if(!same||person!=='lighthouse'||reasons.some(v=>v!=='02')){
+     if(!g.solo)c.comparison=c.votes.map((id,i)=>({id,choices:c.details[i]}))
      c.votes=['',''];c.details=['','']
      if(!same)return tell('different')
      const text=person==='flat'?'Clem appears in a timed photograph across the square. Check the original clock.':
@@ -34293,6 +34394,7 @@ function handle(g,who,id,v,queue){
        'Revisit the test in the lighthouse. What happened when the wheel reached nine?'
      return say('hint',{text},'both')
    }
+   delete c.comparison
    c.phase=3;c.solved=g.clock;return tell('solved')
  }
 }
@@ -34563,7 +34665,28 @@ commands.caseReserved=()=>{
  // intact and let the player decide whether to hear her read it.
  talkPage(S.g,'posyKeep','A note from Posy · Friday','The two stubs are still pinned together. Posy has traced every pencil mark in ink.',S.stationery.tickets(S.g)+btn('caseFloor','Go to the front row','heart','filled'),null,false)
 }
-commands.caseFloor=()=>talkPage(S.g,'rumiSeats','Friday night · Half Moon Café','',btn('caseFriday','Answer his rhythm','music','filled'))
+const stepNames=['Scuff','Heel','Toe']
+function showLastStep(g){
+ const box=$('lastStep')
+ if(!box)return
+ const c=file(g),mine=c.lastSteps?.[g.me],other=c.lastSteps?.[1-g.me]
+ for(const b of box.querySelectorAll('button')){
+   b.classList.toggle('filled',mine===b.dataset.val)
+   b.setAttribute('aria-pressed',String(mine===b.dataset.val))
+ }
+ $('stepLine').textContent=(c.taps[g.me]||'012').split('').map(i=>stepNames[i]).join(' · ')+' · '+(stepNames[mine]||'…')
+ $('theirStep').textContent=other?g.p[1-g.me].name+' picked '+stepNames[other]+'.':''
+}
+commands.caseFloor=()=>{
+ talkPage(S.g,'rumiSeats','Friday night · Half Moon Café','The record ran out before the fourth step. Leave the pause, or tap the ending you would have played for him.',
+ '<div id="lastStep"><strong id="stepLine" aria-live="polite"></strong><div class="row">'+stepNames.map((n,i)=>btn('caseStep',n,'','mini',i)).join('')+'</div><small id="theirStep"></small></div>'+btn('caseFriday','Answer his rhythm','music','filled'))
+ showLastStep(S.g)
+}
+commands.caseStep=v=>{
+ if(!$('lastStep'))return
+ S.nightstage.tap(+v)
+ S.act('case','lastStep',v)
+}
 commands.caseFriday=()=>{
  if(file(S.g)?.phase!==3)return
  S.nightstage.start(S.g,'friday',()=>S.act('case','memorial'))
@@ -34594,7 +34717,7 @@ function objective(g,who=g.me,preferred){
  if(!keys.includes(k)||B.has(c,k))k=null
  const p=g.p[who],local=keys.find(n=>p.room&&B.clues[n].at===p.room&&missing(c,n)&&!(n==='timer'&&missing(c,'glass')))
  k=k||local||B.suggest(g,who)
- if(!k)return {case:true,chapter:'Casebook · '+Object.keys(c.links||{}).length+'/3 links',objective:c.ordered?'Name the killer. Tap here to sign your statement.':B.done(c)?c.ledger?'Read the bank receipt, then put the night in order.':'Match the two slips in Casebook · Reconstruct.':'All twelve clues found. Open the casebook and connect the evidence.',targets:[]}
+ if(!k)return {case:true,chapter:'Casebook · '+Object.keys(c.links||{}).length+'/3 links',objective:c.votes?.[who]?'Your statement is sealed. '+g.p[1-who].name+' can finish theirs in Reconstruct.':c.ordered||c.timelines&bit(who)?'Name the killer. Tap here to sign your statement.':B.done(c)?c.ledger?!g.solo&&who===0?'Reconstruct the paper trail, then sign your statement.':'Read the bank receipt, then put the night in order.':'Match the two slips in Casebook · Reconstruct.':'All twelve clues found. Open the casebook and connect the evidence.',targets:[]}
  const q=B.clues[k],id=point(g,k),label=indoor(k)?S.doors.find(v=>v.id===id)?.name:id==='mail'?'the tall red postbox in the square':find(id)?.name
  const copy=p.room&&p.room!==id?'Step outside. Follow the pin to '+label+'.':indoor(k)&&!p.room?'Enter '+label+'. '+q.lead:q.lead
  return {case:true,key:k,chapter:'Casebook · '+Object.keys(c.clues||{}).length+'/12',objective:copy,targets:[id]}
@@ -34710,6 +34833,7 @@ function event(g,e){
      if(ui.visible&&!['casepage','casebook'].includes(ui.mode))g.caseFinal=true
      else outcome(g)
      return
+   case 'fourth':showLastStep(g);return
    case 'curtain':finish(g,true);return
    default:B.update(g,e)
  }
@@ -34747,6 +34871,9 @@ function valid(c){
  if(c.details&&!pair(c.details,x=>typeof x==='string'&&(!x||/^[012]{2}$/.test(x))))return false
  if(!object(c.clues)||!object(c.links))return false
  if(c.sheets!=null&&!pair(c.sheets,n=>Number.isInteger(n)&&n>=0&&n<4))return false
+ if(!bits(c.timelines)||c.timelines!=null&&(!c.ledger||!!c.ordered!==(c.timelines===3)))return false
+ if(c.lastSteps!=null&&!pair(c.lastSteps,n=>typeof n==='string'&&/^[012]?$/.test(n)))return false
+ if(c.comparison!=null&&!pair(c.comparison,d=>object(d)&&['flat','print','lighthouse'].includes(d.id)&&/^[012]{2}$/.test(d.choices)))return false
  if(c.ledger!=null&&typeof c.ledger!=='boolean')return false
  if(c.ledger&&(!B.done(c)||!c.sheets||B.ledgerIssue(...c.sheets)))return false
  if(c.offers&&!pair(c.offers,o=>o===null||object(o)&&[0,1,2].includes(o.n)&&B.puzzles[o.n].ids.includes(o.k)&&B.has(c,o.k)))return false
