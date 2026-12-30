@@ -865,6 +865,27 @@ body:has(#mapSignal:not([hidden]))>#alerts{top:calc(var(--pad) + 104px)}
 .readyStrip button.btn{margin:0;min-height:2.35em;padding:.33em .85em;white-space:nowrap}
 .routeCard.caughtUp{background:linear-gradient(120deg,#fffbe8,#f7e3bf);border-left:4px solid #197474}
 #inside .routeCard.caughtUp .residentFace{width:3em;height:3em;flex:none}
+.mapJumps{display:none}
+@media(max-height:755px),(max-width:1100px),(max-aspect-ratio:10/11){
+ #panel.atlas .locationIndex .shopIndex{max-height:none;min-height:0;flex:none;overflow:visible;padding-right:0}
+ #panel.atlas .locationIndex{scroll-padding-top:44px}
+ #panel.atlas .mapJumps{display:flex;align-items:center;gap:3px;position:sticky;top:0;z-index:5;flex:none;border-radius:12px;padding:3px;background:#f5daaa;box-shadow:0 1px 0 #b57637,0 0 0 1px #9b642766;margin:0 2px .64em}
+ #panel.atlas .mapJumps button{display:flex;align-items:center;justify-content:center;flex:1 1 auto;gap:4px;color:#67482b;min-height:31px;font:900 clamp(12px,1.45vmin,15px) Round;white-space:nowrap;border-radius:9px;padding:0 4px;background:#fff5dc}
+ #panel.atlas .mapJumps button[aria-pressed=true]{background:#155c62;color:#fff7df}
+ #panel.atlas .mapJumps .ico{width:1.12em;height:1.12em}
+ #panel.atlas .mapJumps button:hover{outline:2px solid #cd7441}
+ #panel.atlas .locationIndex .findPartner{margin-bottom:.65em}
+ #panel.atlas .shopLink{min-height:44px}
+ #panel.atlas .mapPair{margin-bottom:3px}
+}
+@media(max-width:540px){
+ #panel.atlas .mapJumps button{min-height:37px}
+ #panel.atlas .locationIndex{padding-inline:1px}
+ #panel.atlas .mapJumps{top:2px}
+ #panel.atlas .mapLegend{flex-wrap:wrap}
+}
+#panel.atlas .mapJumps .artIcon{font-size:1.25em}
+#panel.atlas .mapJumps{box-shadow:0 -9px 0 2px #f6dcae,0 1px 0 #b57637,0 0 0 1px #9b642766}
 
 /* Small folded notes and letter seals. */
 body.largeText #panel:not(.atlas){font-size:clamp(17px,2.3vmin,23px)}
@@ -11531,6 +11552,11 @@ function clearHeight(x,z,r){
  return y
 }
 function floor(x,z,r=.38){return max(clearHeight(x,z,r)+.78,surface(x,z)+1.69)}
+const residents=items.filter(p=>p.kind==='npc')
+function nearResident(x,z,y,r){
+ return residents.some(q=>abs(x-q.x)<r&&abs(z-q.z)<r&&
+   (x-q.x)**2+(z-q.z)**2<r*r&&y<W.height(q.x,q.z)+2.26)
+}
 function span(p,mate,side){
  if(!p.flying&&!p.launch&&!p.land)return 1
  let margin=2.62
@@ -11544,7 +11570,7 @@ function span(p,mate,side){
     const x=X+dx*d,z=Z+dz*d
     for(const w of [.126,.748,1.29]){
       const u=x+behindX*w,v=z+behindZ*w
-      if(clearHeight(u,v,.349)>p.y+.029)margin=min(margin,d-.188)
+      if(clearHeight(u,v,.349)>p.y+.029||nearResident(u,v,p.y,.91))margin=min(margin,d-.188)
       if(mate&&!mate.room&&mate.y+.06<p.y+2.31&&mate.y+1.91>p.y-.07){
         const a=mate.x-u,b=mate.z-v
         if(a*a+b*b<.812**2)margin=min(margin,d-.204)
@@ -11580,8 +11606,15 @@ function beginFly(p){
  stand(p)
  p.land=0;p.launch=p.grounded?.001:.903;p.approach=0;p.air=0
 }
-function dropZone(x,z,reach=6.5){
- const open=(a,b)=>walk(a,b)&&clearHeight(a,b,.903)<=W.height(a,b)+.11
+function landingMate(p){
+ const pair=S.g?.p
+ if(pair?.[p.id]!==p)return
+ const q=pair[1-p.id]
+ if(q&&!q.room&&(!q.flying||q.descent||q.approach>.12||q.y<surface(q.x,q.z)+2.4))return q.descent||q
+}
+function dropZone(x,z,reach=6.5,mate){
+ const open=(a,b)=>walk(a,b)&&(!mate||hypot(a-mate.x,b-mate.z)>1.79)&&
+   !nearResident(a,b,W.height(a,b),1.58)&&clearHeight(a,b,.903)<=W.height(a,b)+.11
  if(open(x,z))return {x,z}
  for(let d=.262;d<=reach;d+=.284){
    const n=12+Math.ceil(d*5.5)
@@ -11590,11 +11623,15 @@ function dropZone(x,z,reach=6.5){
      if(open(u,v))return {x:u,z:v}
    }
  }
- return validSpot(x,z,reach)
+ // Never substitute a walkable spot under a roof for a clear approach.
 }
 function land(p,spot){
  if(!p.flying||p.descent)return false
- const dest=spot||dropZone(p.x,p.z)
+ const mate=landingMate(p)
+ const brake=min(.074,.91/max(.1,hypot(p.vx,p.vz)))
+ const target=spot||{x:p.x+p.vx*brake,z:p.z+p.vz*brake}
+ const dest=dropZone(target.x,target.z,spot?2.8:6.5,mate)||
+   dropZone(p.x,p.z,6.5,mate)
  if(!dest)return false
  // A clear patch of pavement may be directly under the edge of a roof.
  // Fly across that edge at height before starting the descent. Clamping
@@ -11606,10 +11643,11 @@ function land(p,spot){
     obstacle=max(obstacle,clearHeight(lerp(p.x,dest.x,f),lerp(p.z,dest.z,f),.37))
  }
  const risky=obstacle>y+.08&&distance>.03
- const clear=risky?clamp(.136+distance/11.8,.165,.657):0
  const top=risky?max(p.y,obstacle+.37):p.y
- const duration=clear+clamp((top-y)/14+.473,.695,1.61)
- p.descent={from:{x:p.x,y:p.y,z:p.z},x:dest.x,y,z:dest.z,t:0,duration,clear,top}
+ const rise=max(0,top-p.y)/8
+ const clear=risky?rise+clamp(.136+distance/9.8,.165,.81):0
+ const duration=clear+clamp((top-y)/12+.478,.748,2.21)
+ p.descent={from:{x:p.x,y:p.y,z:p.z},x:dest.x,y,z:dest.z,t:0,duration,clear,top,rise,braking:!spot&&!risky&&dist(target,dest)<.01}
  p.approach=.01;return true
 }
 function flyToggle(p){
@@ -11664,12 +11702,22 @@ function move(p,dt,input,clock,fx){
  }
  if(p.flying&&p.descent){
    const d=p.descent
+   // Re-check if the other courier walked beneath us during the glide.
+   const mate=landingMate(p)
+   if(mate&&dist(d,mate)<1.43&&d.duration-d.t>.17&&(!mate.flying||p.id===1)){
+     p.descent=null
+     if(!land(p,d)){p.approach=0;p.hover=p.y+1}
+     return
+   }
    d.t+=t
-   const u=clamp(d.t/d.duration),cross=ease(d.clear?d.t/d.clear:u*1.364)
+   const u=clamp(d.t/d.duration)
+   const cross=d.braking?1-(1-clamp(d.t/.234))**3:ease(d.clear?(d.t-d.rise)/(d.clear-d.rise):u*1.364)
    const oldX=p.x,oldY=p.y,oldZ=p.z
    p.x=lerp(d.from.x,d.x,cross);p.z=lerp(d.from.z,d.z,cross)
-   const high=lerp(d.from.y,d.top??d.from.y,cross)
-   p.y=lerp(high,d.y,ease((d.t-(d.clear||0))/(d.duration-(d.clear||0))))
+   const high=d.rise?lerp(d.from.y,d.top,ease(d.t/d.rise)):d.from.y
+   const down=clamp((d.t-d.clear)/(d.duration-d.clear))
+   // An early dive followed by a longer flare, with zero vertical speed at contact.
+   p.y=lerp(high,d.y,ease(down+.32*down*(1-down)))
    p.air+=t;p.approach=clamp(1-(d.duration-d.t)/.52)
    p.vx=(p.x-oldX)/(t||1);p.vz=(p.z-oldZ)/(t||1);p.vy=(p.y-oldY)/(t||1)
    p.speed=hypot(p.vx,p.vz);p.bank*=1-damp(7,t);p.climb=clamp(p.vy/9,-1,1)
@@ -11780,7 +11828,7 @@ function separate(g,dt){
  const x=d>.003?dx/d:sign*cos(axis),z=d>.003?dz/d:-sign*sin(axis)
  const aft=p.id===0?x*sin(p.yaw)+z*cos(p.yaw):-x*sin(q.yaw)-z*cos(q.yaw)
  const tail=.268*ease((aft-.47)/.48)
- const gap=(air?1.329+tail:1.022+tail)*(1-ease((dy-(air?1.26:1.49))/.847))
+ const gap=((air?1.412:p.room?1.022:1.106)+tail)*(1-ease((dy-(air?1.26:1.49))/.847))
  if(!gap||d>gap+(air?1.761:.436))return
  const closing=max(0,-(p.vx-q.vx)*x-(p.vz-q.vz)*z)
  const forward=gap+min(air?1.75:.422,closing*(air?.069:.042))
@@ -11820,7 +11868,7 @@ function hug(p,q){
  const a=atan2(q.x-p.x,q.z-p.z),x=(p.x+q.x)/2,z=(p.z+q.z)/2
  for(let t of [0,.48,-.48,1.1,-1.1,1.57]){
    let r=a+t,u=sin(r)*.49,v=cos(r)*.49
-   if(!can(x-u,z-v,.24)||!can(x+u,z+v,.24))continue
+   if(!can(x-u,z-v,.34)||!can(x+u,z+v,.34)||!can(x,z,.36))continue
    for(let [i,b] of [p,q].entries()){landed(b,x+u*(i?1:-1),z+v*(i?1:-1));if(b.room)b.y=0;b.yaw=r+PI*i;pose(b,'hug')}
    return true
  }
@@ -12612,7 +12660,13 @@ function create(scene){
  function effect(kind,p){
     if(kind==='step'||kind==='stepLand'){
      for(let i=0;i<(kind==='step'?2:6);i++)puff(p.x+(r()-.5)*.25,p.y+.08,p.z,.12+r()*.2,2,0xffe4ac,.36,r()-.5,.32,r()-.5)
-    }else if(kind==='land'||kind==='takeoff')burst(p,3,11,.15)
+    }else if(kind==='land'||kind==='takeoff'){
+      // The tips kick dust outward, keeping the foot plant in view.
+      for(const side of [-1,1])for(let i=0;i<4;i++){
+        const a=p.yaw+side*(1.16+r()*1.34),x=sin(a),z=cos(a),d=.48+r()*.31
+        puff(p.x+x*d,p.y+.057,p.z+z*d,.12+r()*.103,i===2?3:2,i===2?0xffdc74:0xffedc9,.32+r()*.21,x*.87,.28+r()*.42,z*.87,1.3)
+      }
+    }
     else if(kind==='bell')burst(p,4,6,1.7)
     else if(kind==='heart'||kind==='hug')burst(p,1,12,1.44)
     else if(kind==='dance')burst(p,4,8,1.5)
@@ -23264,7 +23318,7 @@ function setup(){
     for(const [side,key] of [[-1,'leftSpan'],[1,'rightSpan']]){
       const space=S.motion.span(state,mate,side)
       const prev=a[key]??space
-      state[key]=a[key]=lerp(prev,space,damp(space<prev?34:7.5,dt))
+      state[key]=a[key]=min(space,lerp(prev,space,damp(7.5,dt)))
     }
     a.airState={age:state.air,drive:state.drive,stroke:state.stroke,phase:state.phase,glide:state.glide,beat:state.beat,left:state.leftSpan,right:state.rightSpan}
     // Hold the lens through the entire gesture. This is a local render override,
@@ -27526,7 +27580,7 @@ function markers(g,v,n){
  const me=g.p[g.me],other=g.p[1-g.me],same=(me.room||'')===(other.room||''),track=g.track||g.ping?.id
  const used=g.activeDots||(g.activeDots=new Map()),hits=g.hits=[];let i=0
  const targets=g.view?.targets||[],selected=g.selected||g.near?.[0]?.id
- const faces=g.p.filter(p=>p.room===me.room).map(p=>({id:p.id,...v.project(v.actors[p.id],p.seat>=0?1.02:1.42)}))
+ const faces=g.p.filter(p=>p.room===me.room).map(p=>({id:p.id,...v.project(v.actors[p.id],p.seat>=0?1.02:1.42),foot:v.project(v.actors[p.id],.04)}))
  let count=0
  function mark(p,off,label,key,kind='',glyph='',click=true,isDoor=false){
   const boat=isDoor&&p.id==='houseboat'
@@ -27546,7 +27600,7 @@ function markers(g,v,n){
    const important=chosen||p.kind==='bell'||p.kind==='mailbox'
    const x=clamp(a.x,w/2+5,innerWidth-w/2-5)
    let y=a.y
-   const collides=()=>faces.some(f=>f.visible&&(key!=='partner'||f.id===me.id)&&abs(f.x-x)<w*.48+(me.flying?65:31)&&abs(f.y-y+13)<(me.flying?70:39))||hits.some(m=>abs(m.y-y)<34&&abs(m.x-x)<(m.w+w)*.46)
+   const collides=()=>faces.some(f=>f.visible&&(key!=='partner'||f.id===me.id)&&abs(f.x-x)<w*.48+(me.flying?65:31)&&(abs(f.y-y+13)<(me.flying?70:39)||f.foot.visible&&y+18>f.y&&y-34<f.foot.y))||hits.some(m=>abs(m.y-y)<34&&abs(m.x-x)<(m.w+w)*.46)
    if(important)for(let k=0;k<3&&collides()&&y>75;k++)y+=cover<.5&&y<innerHeight-129?36:-36
    if(collides()&&!important)return
    if(chosen&&key!=='partner')kind+=' selected'
@@ -28647,8 +28701,11 @@ function map(idx='',zoom=false,targetId='',isDoor=false){
  const primary=waiting?'':btn(onMap,targetName,'pin','mini filled',item.id)
  const buttons=unlocked?'':'<div class="mapBtns">'+primary+ping+'</div>'+(waiting?'':together)
  const pingFrom=g.ping&&!g.solo?'<button class="fromPing" data-cmd="openPing">'+I('pin')+' '+esc(g.ping.label+' marked '+(label(g.ping)||'a meeting point'))+'</button>':''
+ const tabs='<nav class="mapJumps" aria-label="Map shortcuts"><button type="button" data-jump="route">'+I('pin')+' <span class="jumpText">Route</span></button>'+
+   (places.length?'<button type="button" data-jump="doors">'+sticker('satchel')+' Doors · '+places.length+'</button>':'')+
+   '<button type="button" data-jump="mate">'+I('heart')+' '+(g.solo?'Call':'Meet')+'</button></nav>'
  const mate='<button class="findPartner" data-cmd="meet">'+face(q.id)+'<span>'+esc((g.solo?'Call ':'Meet ')+q.name)+'<small id="partnerLocation"></small></span>'+I('heart')+'</button>'
- ui.open('atlas',masthead+'<div class="spread"><div class="chartPage">'+stepbar+'<div class="fold">'+chart+'</div>'+legend+'</div><div class="locationIndex">'+area+transit+route+buttons+pingFrom+person+guide+mate+'</div></div>')
+ ui.open('atlas',masthead+'<div class="spread"><div class="chartPage">'+stepbar+'<div class="fold">'+chart+'</div>'+legend+'</div><div class="locationIndex">'+tabs+area+transit+route+buttons+pingFrom+person+guide+mate+'</div></div>')
  drawDies()
  if(!zoom)$('bayArt').addEventListener('click',e=>{
    if(e.target.closest('button'))return
@@ -28657,16 +28714,54 @@ function map(idx='',zoom=false,targetId='',isDoor=false){
    for(const [j,[a,b]] of centers.entries()){const d=hypot((x-a)*1.16,y-b);if(d<best){which=j;best=d}}
    map(which)
  })
- const shop=document.querySelector('.shopIndex'),more=document.querySelector('.moreDoors')
- if(shop){
-   function overflow(){
+ const rail=$('inside').querySelector('.locationIndex'),nav=rail.querySelector('.mapJumps')
+ const shop=rail.querySelector('.shopIndex'),more=rail.querySelector('.moreDoors')
+ // Keep just one scroll area on a compact screen. The shortcuts stay
+ // reachable even when a tall route description pushes the doors down.
+ const viewport=()=>getComputedStyle(rail).overflowY==='visible'?$('inside'):rail
+ const refreshShortcuts=()=>{
+   const view=viewport(),top=view.getBoundingClientRect().top+nav.offsetHeight+5
+   const stack=view!==rail
+   const text=stack?'Map':'Route',tag=nav.querySelector('.jumpText')
+   if(tag.textContent!==text)tag.textContent=text
+   const atDoors=shop&&(shop.getBoundingClientRect().top<top+57||
+     view.scrollTop>12&&view.scrollHeight-view.clientHeight-view.scrollTop<4)
+   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.jump===(atDoors?'doors':'route')))
+ }
+ nav.onclick=e=>{
+   const button=e.target.closest('[data-jump]')
+   if(!button)return
+   const key=button.dataset.jump,view=viewport()
+   if(key==='mate'){rail.querySelector('.findPartner').click();return}
+   const dest=key==='doors'?rail.querySelector('.guideOver'):rail.querySelector('.placeTop')
+   if(!dest)return
+   const offset=dest.getBoundingClientRect().top-view.getBoundingClientRect().top-nav.offsetHeight-5
+   view.scrollTo({top:key==='route'?0:Math.max(0,view.scrollTop+offset),behavior:S.prefs.motion?'instant':'smooth'})
+ }
+ rail.addEventListener('scroll',refreshShortcuts,{passive:true})
+ const container=$('inside')
+ container.addEventListener('scroll',refreshShortcuts,{passive:true})
+ const resize=new ResizeObserver(()=>{
+   if(!nav.isConnected){
+     container.removeEventListener('scroll',refreshShortcuts)
+     resize.disconnect()
+     return
+   }
+   if(shop)overflow()
+   refreshShortcuts()
+ })
+ resize.observe(rail)
+ refreshShortcuts()
+ function overflow(){
      const edge=shop.getBoundingClientRect().bottom
      const below=[...shop.children].filter(x=>x.getBoundingClientRect().bottom>edge+7)
      more.hidden=shop.scrollHeight<=shop.clientHeight+7
      more.innerHTML=below.length?below.length+' more '+I('down'):'Top '+I('up')
      more.onclick=()=>shop.scrollTo({top:below.length?below[0].offsetTop:0,behavior:S.prefs.motion?'instant':'smooth'})
-   }
+ }
+ if(shop){
    shop.addEventListener('scroll',overflow,{passive:true})
+   resize.observe(shop)
    requestAnimationFrame(overflow)
  }
  updateMap(g,list)
@@ -29490,7 +29585,7 @@ commands.unwrap=key=>{
 const dishes=['Lemon tart','Jam bun','Tomato soup','Salt']
 const bearings=['left','right']
 const plate=(n,extra='')=>'<i class="china '+extra+'" aria-hidden="true" style="--dishX:'+(n%2)*100+'%;--dishY:'+Math.floor(n/2)*100+'%"></i>'
-const atTable=p=>p.room==='houseboat'&&dist(p,StarInn.get('houseboat').spots[0])<2.14
+const atTable=p=>p.room==='houseboat'&&dist(p,StarInn.get('houseboat').spots[0])<2.51
 const finished=g=>!!(g.book.dinner?.[0]&&g.book.dinner?.[1])
 const invited=g=>g.story.lit&&!g.story.done&&!finished(g)
 const own=g=>g.book.dinner?.[g.me]
@@ -31215,6 +31310,11 @@ function couriers(g,dt){
    const base=i?1.045:1.153
    const r=max(lerp(base,2.364,slots[i]),draw&&slots[i]?fanRadius(actor):0)
    bodies.push({...p,r})
+   // Clear the touchdown patch before the descending courier reaches the pet.
+   if(p.descent&&p.descent.duration-p.descent.t<.78){
+     const d=p.descent
+     bodies.push({id:i,x:d.x,z:d.z,y:d.y,r:lerp(.12,base,clamp(1-(d.duration-d.t)/.78))})
+   }
    // Net prediction and visual smoothing offset the rendered rig from
    // the physics root. Respect both until it catches up.
    if(draw&&dist(actor,p)>.026)bodies.push({x:actor.x,z:actor.z,y:actor.y,r,id:i})
@@ -35295,7 +35395,7 @@ function near(g){
    }
    for(let o of room.spots){
      const table=p.room==='houseboat'&&o.id==='left'
-     add(o,o.radius,S.casefile?.label(g,o.id)||(table?'Table for two':o.label),'spot',o,o.id,table?-1.4:0)
+     add(o,table?2.48:o.radius,S.casefile?.label(g,o.id)||(table?'Table for two':o.label),'spot',o,o.id,table?-1.4:0)
    }
  }else{
    const st=g.story
