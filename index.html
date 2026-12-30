@@ -67,6 +67,12 @@ h1{font-weight:400;width:min(100%,88vh);transform:rotate(-5deg);filter:drop-shad
 }
 @media(max-height:580px) and (min-aspect-ratio:1/1){h1{width:min(90%,73vh)}#launch{width:min(72%,50vh);gap:2vh;margin-top:5vh}.cta{height:9.2vh;font-size:4vh;min-height:30px}.cta.small{height:7vh;min-height:25px;font-size:3.1vh}.titleLine{font-size:3vh}.cover{top:49%}}
 @media(min-aspect-ratio:21/10){#illustration{object-position:50% 62%}.cover{width:38vw}}
+#inside .filePost{display:flex;align-items:center;gap:.9em;padding:1em;margin:.87em 0;border:1.5px solid #cf995c;border-radius:16px;background:linear-gradient(120deg,#fffcf1,#fceac5);box-shadow:0 3px 0 #c8894e45;text-align:left}
+.filePost>div:first-child{flex:0 0 3.35em;aspect-ratio:1;display:grid;place-items:center}
+.filePost .residentFace{width:3.3em;height:3.3em}
+#inside .filePost strong{font:850 1.25em/1.15 Book;color:#164d55}
+#inside .filePost small{display:block;text-align:left;line-height:1.28;margin-top:.28em}
+#inside button[data-cmd=saveFiles]{margin-top:.4em}
 
 /* A little letterpress. */
 .titleLine{margin-top:.03em}
@@ -19730,7 +19736,8 @@ function create(scene,id) {
    walnut=0x673630,wood=0x9c5635,honey=0xda8f53,sand=0xf3c48f,pink=0xf58294,lilac=0x9599dd,
    green=0x76a449,mint=0xa8c865,leaf=0x498a4d;
  const timber=dark?0x774334:0x995438;
- const tween=[],sparkles=[],materials=[],textures=[],evidence=[],changes=[];
+ const tween=[],sparkles=[],materials=[],textures=[],evidence=[],changes=[],panes=[];
+ let lastLight=null;
  let shoal;
  const pulse={left:0,right:0,counter:0};
  let seed=9317+rooms.indexOf(r)*5984;
@@ -20689,7 +20696,7 @@ function create(scene,id) {
    region(r.edges[r.edges.length-1],furnish);
  }
 
- function vista(g,night,high,showSun=true,view=0){
+ function vista(g,night,high,showSun=true,view=0,shore=-1){
    const grad=g.createLinearGradient(0,0,0,430);
    grad.addColorStop(0,night?'#33426f':'#54c9e3');
    grad.addColorStop(.69,night?'#a495d5':'#ffecbf');grad.addColorStop(1,night?'#edab98':'#fff9c8');
@@ -20714,9 +20721,16 @@ function create(scene,id) {
      strip(g,[[x,y],[x+range(4,34),y]],1.8,'#fbfffb9c');
    }
    for(const s of [-1,1]){
-     const x=s<0?36:354;
-     poly(g,[[x-143,342],[x-54,290],[x+16,235],[x+91,311],[x+151,344]],night?'#5d6890':'#75b690');
-     if(!high){
+     const x=(s<0?36:354)+(shore<0?0:53*sin(view*2.14+s));
+     const ridge=shore<0?235:218+53*cos(view+s*3.7)
+     poly(g,[[x-143,342],[x-54,290],[x+16,ridge],[x+91,311],[x+151,344]],night?'#5d6890':'#75b690');
+     if(shore===2||shore===4){
+       if(ridge<214)poly(g,[[x-16,ridge+42],[x+16,ridge],[x+43,ridge+47],[x+22,ridge+38],[x+11,ridge+51]],night?'#c1cced':'#fffef5')
+       for(let j=0;j<9;j++){
+         const X=x+j*19-72,Y=336+6*sin(view+j),h=27+13*cos(view+j*3)
+         poly(g,[[X-13,Y],[X,Y-h],[X+14,Y]],night?'#253d61':j%2?'#236e68':'#399875')
+       }
+     }else if(!high){
        for(let i=-2;i<=2;i++){
          const u=x+i*24,y=282+abs(i)*16;
          g.fillStyle=night?'#b07069':pick(['#ffe3a5','#ffa46e','#fff1ca']);g.fillRect(u,y,24,335-y);
@@ -20724,6 +20738,28 @@ function create(scene,id) {
          g.fillStyle=night?'#ffe958':'#46848e';g.fillRect(u+4,y+7,7,12);
        }
      }
+   }
+   if(shore>=0&&shore!==2){
+     const x=178+72*cos(view*1.79),y=337+8*sin(view),slate=night?'#334169':'#336677',lit=night?'#ffe5a2':'#ffe9c6'
+     g.save();g.translate(x,y)
+     poly(g,[[-75,3],[-36,-21],[12,-30],[71,3]],night?'#384974':'#518a72')
+     if(shore===0){
+       poly(g,[[-18,-18],[-10,-102],[10,-102],[18,-18]],'#ffe9cd')
+       poly(g,[[-15,-46],[-13,-66],[13,-66],[15,-46]],'#ca5340')
+       g.fillStyle=slate;g.fillRect(-17,-107,34,8);g.fillStyle=lit;g.fillRect(-10,-128,20,21)
+       poly(g,[[-18,-127],[0,-144],[18,-127]],'#be513e')
+       if(night)poly(g,[[3,-117],[196,-148],[196,-80]],'#ffe7994a')
+     }else if(shore===1){
+       poly(g,[[-22,-23],[-16,-84],[16,-84],[22,-23]],'#ffcb87')
+       poly(g,[[-25,-82],[0,-114],[25,-82]],'#a74b36')
+       g.translate(0,-77);g.rotate(.55)
+       for(let i=0;i<4;i++){strip(g,[[0,0],[0,-49]],4,slate);g.fillStyle=lit;g.fillRect(2,-49,9,32);g.rotate(PI/2)}
+     }else if(shore===3){
+       circle(g,0,-54,35,slate);g.fillStyle='#ffcf93';g.fillRect(-35,-54,70,33)
+       strip(g,[[-6,-69],[38,-108]],12,slate);circle(g,39,-109,7,lit)
+       for(let x=-22;x<30;x+=22){g.fillStyle=night?lit:slate;g.fillRect(x-4,-47,8,16)}
+     }else for(let j=0;j<6;j++)circle(g,-43+17*j,-25-8*sin(j),16,night?'#6f5681':j%2?'#f08877':'#ffb294')
+     g.restore()
    }
    g.save();
    const delta=.765+.243*sin(view*1.78);
@@ -20741,7 +20777,10 @@ function create(scene,id) {
  }
  function windowPane(x,y,z,w,h,curtain=false,port=false){
    const g=canvas(384,512),[u,,v]=point([x,y,z]);
-   vista(g,dark||id==='houseboat',round,abs(u)<.35||(!['tea','print','cafe','houseboat','library','cottage'].includes(id)&&u>1.011&&u<4.075),u+v*.571);
+   const view=u+v*.571,shore=(rooms.indexOf(r)*3+panes.length)%5
+   const drawPane=night=>{
+   g.save()
+   vista(g,night,round,abs(u)<.35||(!['tea','print','cafe','houseboat','library','cottage'].includes(id)&&u>1.011&&u<4.075),view,shore);
    for(const [x,w] of [[13,26],[55,7],[223,65],[301,16]]){
      const k=x+19*sin(u+v);
      poly(g,[[k,0],[k+w,0],[k+w-198,512],[k-198,512]],'#fffef321');
@@ -20752,9 +20791,23 @@ function create(scene,id) {
    g.fillStyle=paneShade;g.fillRect(0,0,384,512);
    if(port){
      g.globalCompositeOperation='destination-in';g.fillStyle='white';g.beginPath();g.ellipse(192,256,191,255,0,0,TAU);g.fill();
+   }
+   g.restore()
+   }
+   const origin=seed
+   drawPane(dark||id==='houseboat')
+   const bind=pane=>{
+     pane.material.map.name='Bay through glass'
+     scope.S?.rain?.pane(pane.material,roomRain,u+v*.171);
+     panes.push(night=>{
+       const prior=seed;seed=origin;drawPane(night);seed=prior
+       pane.material.map.needsUpdate=true
+     })
+   }
+   if(port){
      badge(x,y,z,w*.593,.129,timber,24);badge(x,y,z+.108,w*.553,.083,butter,24);
      const pane=art(g,x,y,z+.204,w,w,false,true);pane.material.alphaTest=.6;
-     scope.S?.rain?.pane(pane.material,roomRain,u+v*.171);
+     bind(pane);
      hoop(x,y,z+.227,w*.498,.034,gold,20);
      for(let i=0;i<8;i++)ball(x+w*.526*cos(i*PI/4),y+w*.526*sin(i*PI/4),z+.211,.032,timber,4,2);
      box(x,y,z+.231,.061,w,.069,cream);
@@ -20762,7 +20815,7 @@ function create(scene,id) {
      box(x,y,z,w+.281,h+.331,.192,timber);
      box(x,y,z+.086,w+.157,h+.222,.081,cream);
      const pane=art(g,x,y,z+.134,w,h);
-     scope.S?.rain?.pane(pane.material,roomRain,u+v*.171);
+     bind(pane);
      box(x,y,z+.163,.062,h,.078,cream);
      for(const s of [-1,1])box(x,y+s*h*.158,z+.163,w,.061,.078,cream);
      box(x,y-h*.5-.072,z+.123,w+.461,.139,.267,honey);
@@ -22986,6 +23039,11 @@ function create(scene,id) {
    if(!alive)return;
    visibility(dt,players,extra);
    const phase=extra.story?.casefile?.phase,active=phase===1||phase===2;
+   const night=active||(extra.night??(dark||id==='houseboat'?1:0))>.58
+   if(night!==lastLight){
+     if(night!==(dark||id==='houseboat')||lastLight!=null)for(const repaint of panes)repaint(night)
+     lastLight=night
+   }
    const wet=roomRain.value;
    wet.x=active?1:!phase||wet.x<.003?0:wet.x*Math.exp(-1.238*dt);
    if(wet.x&&extra.motion!==false)wet.y+=dt;
@@ -23839,6 +23897,78 @@ ui.identityConflict=(g,available,ok)=>{
    close();show('home',false);ui.busy(true,'Putting on your satchel…');ok()
  }
 }
+function lastStop(n,me){
+ const p=n.p[me],room=p?.room&&S.doors.find(d=>d.id===p.room)
+ const area=p&&S.motion.island(p.x,p.z,true)
+ return room?.name||S.names[area?.i]||'Bellweather Bay'
+}
+function saveCard(n,me){
+ const s=n.story,c=s.casefile,phase=c?.phase
+ const title=phase===3?'Friday · Two seats':phase?'A Minute Fast · '+Object.keys(c.clues).length+'/12 clues':StarTale.view(s,me).chapter
+ return '<section class="filePost"><div>'+badge(me)+'</div><div><strong>'+esc(title)+'</strong><small>'+esc(lastStop(n,me))+' · '+n.saw.length+'/8 scenes</small><small>'+esc(new Date(n.at).toLocaleString())+'</small></div></section>'
+}
+function fileDesk(type,me){
+ const solo=type==='solo',files=S.saveFiles,n=S.loadSave(solo,me),before=files.previous(solo,me)
+ const exit=()=>startScreen(type,'',null,me)
+ const again=()=>fileDesk(type,me)
+ const label=solo?nickname(me)+' · Solo':'Papi & Gabriella · Together'
+ const status='<p id="fileStatus" class="error" role="status"></p>'
+ open('files',header(label,'Save files','letter')+(n?saveCard(n,me):'<p>No adventure saved here yet.</p>')+
+ '<div class="stack">'+(n?btn('downloadSave','Download backup','download','filled'):'')+
+ btn('chooseSave','Restore from file','book',n?'':'filled')+
+ (before?btn('undoSave','Previous save on this device','arrow','mini'):'')+'</div>'+
+ '<input id="openBackup" type="file" accept=".starpost,.json,application/json" hidden>'+status+
+ '<small>Backups contain your in-game letters. Keep them private. Only open your own files. Photos and device settings stay here.</small>'+
+ btn('back','Back','back','full bare'),exit)
+ const picker=$('openBackup')
+ function review(progress,who){
+   const old=S.loadSave(solo,who)
+   open('restore',header(solo?nickname(who)+' · Solo':nickname(who)+' · Host','Restore this adventure?','book')+
+     saveCard(progress,who)+'<p>'+(old?'This replaces the save shown below. You can undo it under Save files.':'This will become your '+(solo?'solo':'shared')+' save on this device.')+'</p>'+
+     (old?saveCard(old,who):'')+status+'<div class="stack">'+btn('confirmRestore','Restore save','check','filled')+btn('back','Cancel')+'</div>',again)
+   commands.confirmRestore=()=>{
+     if(mode!=='restore')return
+     if(!files.restore(solo,who,progress))return text('fileStatus','Not enough browser storage. Your current save is unchanged.')
+     startScreen(type,'',null,who)
+     S.toast('Save restored. Continue when you’re ready.')
+   }
+ }
+ commands.undoSave=()=>{if(before&&picker.isConnected)review(before,me)}
+ commands.downloadSave=()=>{if(n&&picker.isConnected)downloadSave(n,me)}
+ commands.chooseSave=()=>{picker.value='';picker.click()}
+ picker.onchange=async()=>{
+   const f=picker.files?.[0]
+   if(!f)return
+   try{
+     if(f.size>8*1024*1024)throw Error()
+     const data=JSON.parse(await f.text(),(key,x)=>{
+       if(['__proto__','prototype','constructor'].includes(key))throw Error()
+       return x
+     })
+     if(!picker.isConnected)return
+     const restored=files.read(data)
+     if(!restored)throw Error()
+     if(restored.story.solo!==solo)return text('fileStatus',solo?'This is a shared backup. Open Host game → Save files.':'This is a solo backup. Open Play solo → Save files.')
+     review(restored,data.courier)
+   }catch{
+     if(picker.isConnected)text('fileStatus','This file could not be read as a Starpost backup. Your save is unchanged.')
+   }
+ }
+}
+function downloadSave(progress,courier){
+ const body=JSON.stringify({format:'starpost/1',courier,progress})
+ const url=URL.createObjectURL(new Blob([body],{type:'application/json'}))
+ const a=document.createElement('a')
+ a.download='Starpost-'+(progress.story.solo?nickname(courier):'Together')+'-'+new Date().toISOString().slice(0,16).replace(/:/g,'-')+'.starpost'
+ a.href=url;a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+commands.backupNow=()=>{
+ const g=S.g
+ if(!g||g.guest)return
+ const n=S.archive(g,true)
+ if(n)downloadSave(n,g.me)
+}
 function startScreen(type,code='',reclaim=null,pick=null,select=false){
  const solo=type==='solo',guest=type==='join',old=chosen(),me=pick??old??+guest,other=nickname(1-me)
  const last=S.loadSave?.(solo,me),resume=!guest&&!!last
@@ -23854,13 +23984,14 @@ function startScreen(type,code='',reclaim=null,pick=null,select=false){
  const c=last?.story.casefile
  const chapter=c?.phase===3?(c.friday&1<<me?'After Friday':'Friday · Two seats'):c?.phase?'A Minute Fast · '+Object.keys(c.clues).length+'/12 clues':c?.reserved?'A night letter':resume?StarTale.view(last.story,me).chapter:''
  const more=resume?`<label class="field"><span>Where to begin</span><select id="where"><option value="resume">Continue · ${esc(chapter)}</option><option value="new">Start a new adventure</option></select></label>`:''
- const info=reclaim?other+' can rejoin automatically. Keep this tab open.':guest?'Enter the code from '+other+'. The host’s device saves progress for both of you.':solo?other+' will follow you and help with the puzzles.':'Send '+other+' your room code. This browser saves progress for both of you.'
+ const info=reclaim?other+' can rejoin automatically. Keep this tab open.':guest?'Enter the code from '+other+'. The host’s device saves progress for both of you.':solo?other+' will follow you and help with the puzzles.':resume?'Last stop · '+lastStop(last,me)+'. Choose Continue, create a room, then send '+other+' the new invite link.':'Send '+other+' your room code. This browser saves progress for both of you.'
  open('start',header(sub,title,me?'bunny':'fox')+roles+'<p class="roleCopy">'+info+'</p>'+`
  <form id="setup" autocomplete="off">${mail}
  ${more}${resume?`<small>${last.recovered?'Recovered checkpoint':'Autosaved'} ${esc(new Date(last.at).toLocaleString())} · ${last.saw?.length||0}/8 scenes</small>`:''}${solo?'':'<small>Voice chat starts off. You can turn it on in the bay.</small>'}
  <p id="formStatus" role="status" class="error"></p>
  <button class="btn full filled" id="go" type="submit">${I(guest?'link':solo?'play':'mailPlus')}${reclaim?'Reopen room':guest?'Join game':solo?resume?'Let’s go':'Set out':'Create room'}</button>
- </form>${reclaim?btn('newRoom','Use a new code','link','full'):''}`,null,guest?'#room':'#go')
+ </form>${reclaim?btn('newRoom','Use a new code','link','full'):guest?'':btn('saveFiles','Save files','save','bare full mini')}`,null,guest?'#room':'#go')
+ if(!guest&&!reclaim)commands.saveFiles=()=>fileDesk(type,me)
  if(guest){
    const f=$('room')
    f.addEventListener('input',()=>{const caret=StarNet.normalize(f.value.slice(0,f.selectionStart)).length;f.value=StarNet.normalize(f.value);f.setSelectionRange(caret,caret);f.removeAttribute('aria-invalid');text('formStatus','')})
@@ -23969,7 +24100,7 @@ function guide(){
  row('Move','W A S D or arrows')+row('Look around · zoom','Drag · scroll')+row('Talk · use · sit','E')+row('Cycle nearby actions','Tab')+row('Fly · land','F')+row('Jump · rise','Space')+row('Descend · sprint','X · Shift')+row('Map · journal','M · J')+row('Emote · hug','Q · H')+row('Camera · menu','C · Esc')+row('Face north · Pets','N · U')+row('Face destination','L')+'</div>'+
  '<details><summary>Flying together</summary><p>'+label('Fly anywhere with F. Use Space and X to change height. Press F over a clear spot to land.')+' Tap the direction arrow to turn toward the next ring or a tracked place. Follow the golden rings to outlying islands. Open Airmail in the menu to try a timed run, invite a partner to a relay or make flying easier. Nearby wings leave a trail between you. If you lose each other, open your map and choose Meet up.</p></details>'+
  '<details><summary>Touch and controller</summary><p>Drag the left stick to walk. Swipe the world to rotate the camera. Tap icons for flight and actions. On a gamepad use the sticks to move and look. Press '+pad('use')+' to interact, '+pad('jump')+' to jump, '+pad('fly')+' for wings and '+pad('emote')+' for emotes. Hold '+pad('boost')+' to run or '+pad('down')+' to descend. Press '+pad('journal')+' for your journal, '+pad('map')+' for the map, '+pad('menu')+' for the menu or '+pad('camera')+' for the camera.</p></details>'+
- '<details><summary>Two players and saves</summary><p>One person hosts and sends a code. The other joins in a separate browser. The host’s browser stores story progress on this device. A separate solo save lets you play with a companion. Voice chat is optional and starts off.</p></details>'+
+ '<details><summary>Two players and saves</summary><p>One person hosts and sends a code. The other joins in a separate browser. The host’s browser stores story progress on this device. Use Save files under Host game to download or restore a private backup. A separate solo save lets you play with a companion. Voice chat is optional and starts off.</p></details>'+
  btn('back','Got it','check','filled full'),S.g?menu:null)
 }
 function menu(){
@@ -23984,6 +24115,7 @@ function menu(){
  <div class="row">${btn('trials','Airmail','plane')}${g.solo?'':btn('partner','Room & voice','sound')}</div>
  <div class="row">${btn('north',g.p[g.me].room?'Center camera':'Face north','compass','mini')}${!g.p[g.me].room&&S.navigate.goal(g)?btn('facePin','Face destination','arrow','mini'):''}</div>
  ${g.saveFailed&&!g.guest?btn('trySave','Retry autosave','save','filled'):''}
+ ${g.guest?'':btn('backupNow','Download save backup','download','mini')}
  ${btn('quit',g.saveFailed?'Leave…':'Save & leave','exit','warn')}
  </div><small>${g.saveFailed?g.guest?g.p[1-g.me].name+'’s browser couldn’t save. Stay connected.':'Autosave stopped. Check available browser storage, then retry.':g.guest?g.p[1-g.me].name+'’s browser autosaves for both of you.':g.savedTime?'Autosaved here at '+new Date(g.savedTime).toLocaleTimeString()+'.':'Autosaving in this browser…'}</small>`)
 }
@@ -34895,24 +35027,48 @@ function validNotebook(b){
  }
  return true
 }
+function checkpoint(n,solo){
+   const s=n?.story
+   if(n?.version!==3||s?.solo!==solo||!pair(s.date,range(s.done?0:-1,3)))return null
+   if(!series(s.jobs,4,range(0,3))||!series(s.favors,4,range(-1,2))||!pair(s.dial,range(-1,3)))return null
+   if(s.again!=null&&!pair(s.again,range(-1,3)))return null
+   if(s.haul!=null&&!range(0,2)(s.haul)||s.rung!=null&&!range(0,3)(s.rung))return null
+   if(s.trips!==undefined&&(!Array.isArray(s.trips)||!s.trips.every(d=>pair(d,range(0,3)))))return null
+   if(!pair(n.p,v=>v==null||record(v)&&Number.isFinite(v.x)&&Number.isFinite(v.z))||!Array.isArray(n.saw))return null
+   if(n.keeps!=null&&(!record(n.keeps)||!Object.values(n.keeps).every(k=>record(k)&&typeof k.room==='string'&&typeof k.title==='string'&&typeof k.note==='string')))return null
+   if(n.pending!=null&&(!record(n.pending)||!film.delay[n.pending.key]||!Array.isArray(n.pending.post)))return null
+   if(!validNotebook(n.book)||s.casefile!=null&&!S.casefile.valid(s.casefile))return null
+   n.story={...T.create(solo),...s}
+   return n
+}
 function loadSave(solo,who=S.identity?.current()??0){
  const key=savedKey(solo,who)
  for(const slot of [key,key+'.recovery']){
-   const n=get(slot),s=n?.story
-   if(n?.version!==3||s?.solo!==solo||!pair(s.date,range(s.done?0:-1,3)))continue
-   if(!series(s.jobs,4,range(0,3))||!series(s.favors,4,range(-1,2))||!pair(s.dial,range(-1,3)))continue
-   if(s.again!=null&&!pair(s.again,range(-1,3)))continue
-   if(s.haul!=null&&!range(0,2)(s.haul)||s.rung!=null&&!range(0,3)(s.rung))continue
-   if(s.trips!==undefined&&(!Array.isArray(s.trips)||!s.trips.every(d=>pair(d,range(0,3)))))continue
-   if(!pair(n.p,v=>v==null||record(v)&&Number.isFinite(v.x)&&Number.isFinite(v.z))||!Array.isArray(n.saw))continue
-   if(n.keeps!=null&&(!record(n.keeps)||!Object.values(n.keeps).every(k=>record(k)&&typeof k.room==='string'&&typeof k.title==='string'&&typeof k.note==='string')))continue
-   if(n.pending!=null&&(!record(n.pending)||!film.delay[n.pending.key]||!Array.isArray(n.pending.post)))continue
-   if(!validNotebook(n.book)||s.casefile!=null&&!S.casefile.valid(s.casefile))continue
-   n.story={...T.create(solo),...s}
-   n.recovered=slot!==key
-   return n
+   const n=checkpoint(get(slot),solo)
+   if(n){n.recovered=slot!==key;return n}
  }
  return null
+}
+// Only the adventure travels. Device preferences and room credentials stay here.
+S.saveFiles={
+ key:savedKey,
+ read(data){
+   if(data?.format!=='starpost/1'||!range(0,1)(data.courier)||typeof data.progress?.story?.solo!=='boolean')return
+   const solo=data.progress.story.solo
+   const n=checkpoint(data.progress,solo)
+   if(!n||!Number.isFinite(n.at)||!n.saw.every(k=>typeof k==='string'&&Object.hasOwn(film.delay,k)))return
+   if(n.pending&&!Object.hasOwn(film.delay,n.pending.key))return
+   T.view(n.story,data.courier)
+   return n
+ },
+ restore(solo,who,n){
+   const key=savedKey(solo,who),previous=loadSave(solo,who)
+   if(!checkpoint(n,solo)||previous&&!save(key+'.beforeImport',previous))return false
+   if(!save(key,n))return false
+   save(key+'.recovery',n)
+   return true
+ },
+ previous(solo,who){return checkpoint(get(savedKey(solo,who)+'.beforeImport'),solo)}
 }
 // Keep a durable chapter boundary even if a window is closed during a reveal.
 function archive(g,force=false){
@@ -34948,6 +35104,7 @@ function archive(g,force=false){
  if(g.saveFailed&&!failed)S.toast('Autosave restored.')
  if(g.saveFailed!==failed)g.net?.send({t:'storage',failed})
  g.saveFailed=failed;g.savedAt=now
+ return data
 }
 function notebook(last){
  return {id:Date.now().toString(36),doors:[0,0],heard:[{},{}],shared:{chart:0,bells:0},finders:{},signed:0,animals:{},active:['',''],...last}
