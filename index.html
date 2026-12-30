@@ -144,8 +144,8 @@ kbd+ kbd{margin-left:.22em}
 #goal{display:block;font-weight:800;line-height:1.21;text-wrap:pretty;color:#426166}
 #questIcon{display:grid;width:2.77em;height:2.77em;place-items:center;border-radius:50%;color:#fff6d7;background:#d95345;box-shadow:inset 0 -4px 0 #ab332644;flex-shrink:0;font-size:1.18em;transform:rotate(-8deg)}
 #mates{display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:42vw;font-weight:950;font-size:clamp(12px,1.67vmin,16px)}
-#mates>span,#district,#flyingHint,#introHelp{display:flex;background:#0c3548d9;color:#fffae9;box-shadow:0 2px 6px #05263e29;align-items:center;gap:.45em;letter-spacing:.01em;padding:.35em .72em;border-radius:24px;backdrop-filter:blur(6px)}
-#mates .ico{color:#ffba76}#mates>span+span .ico{color:#ffbbb8}
+#mates>.mate,#district,#flyingHint,#introHelp{display:flex;background:#0c3548d9;color:#fffae9;box-shadow:0 2px 6px #05263e29;align-items:center;gap:.45em;letter-spacing:.01em;padding:.35em .72em;border-radius:24px;backdrop-filter:blur(6px)}
+#mates .ico{color:#ffba76}#mates>.mate+.mate .ico{color:#ffbbb8}
 #radar{pointer-events:auto;width:clamp(93px,16vmin,173px);height:auto;aspect-ratio:1;border-radius:50%;border:3px solid #fff4d4;box-shadow:var(--shadow),0 0 0 1.5px var(--ink);margin-top:.22em;overflow:hidden}
 #radarArt{display:block;width:100%;height:100%;border-radius:50%}
 #district{font-size:.75em;color:#fff;font-weight:900}
@@ -194,7 +194,7 @@ kbd+ kbd{margin-left:.22em}
  #quest{font-size:12px;padding:.7em .89em;max-width:calc(100vw - 199px);border-radius:16px}#questIcon{display:none}
  #quest strong{font-size:1.14em}.rightStack{gap:7px}
  #radar{width:83px}#district{max-width:135px;text-align:center;line-height:1.1}
- #mates{font-size:11px;max-width:52vw;gap:4px}#mates>span{max-width:40vw;overflow:hidden}
+ #mates{font-size:11px;max-width:52vw;gap:4px}#mates>.mate{max-width:40vw;overflow:hidden}
  #introHelp{white-space:normal;width:80%;text-align:center;bottom:22%}
  #alerts{top:27%;width:75vw}
  #subtitle{font-size:16px}
@@ -892,6 +892,17 @@ body:has(#mapSignal:not([hidden]))>#alerts{top:calc(var(--pad) + 104px)}
 }
 #panel.atlas .mapJumps .artIcon{font-size:1.25em}
 #panel.atlas .mapJumps{box-shadow:0 -9px 0 2px #f6dcae,0 1px 0 #b57637,0 0 0 1px #9b642766}
+#mates>button.mate{cursor:pointer;font:inherit}
+#mates>button.mate:hover,#mates>button.mate:focus-visible{outline:2px solid #fff6dc;outline-offset:3px}
+#mates>button.mate .ico{width:.98em;height:.98em;flex:none;color:#fff5db}
+.meetCard{display:grid;gap:.72em;margin:.5em 0 .85em;padding:.84em;background:linear-gradient(130deg,#f3e4c8,#fff7e6);border-radius:1.35em;border:1px solid #dbbd8a;box-shadow:inset 0 0 0 3px #fff8e9}
+.meetHeading{display:flex;align-items:center;gap:.62em}
+.meetHeading .artIcon{font-size:2.6em}
+#meetChoices strong{font-size:.92em;color:#7d3b34}
+#meetActivities{border-top:1px dashed #b88d63;padding-top:.65em}
+#meetHeart{color:#8d3444}
+#panel.voice .row .btn{padding-inline:.62em}
+@media(max-width:510px),(max-height:570px){#panel.voice .row .btn{font-size:14px}.meetCard{gap:.55em;padding:.65em}.meetHeading .artIcon{font-size:2em}}
 
 /* Small folded notes and letter seals. */
 body.largeText #panel:not(.atlas){font-size:clamp(17px,2.3vmin,23px)}
@@ -991,9 +1002,9 @@ body.largeText #goal{font-size:1.07em}
 #detailCanvas{border-radius:3px}
 .storePin{z-index:3}
 @media (max-width:700px){.detailBox .animalPin{width:24px}}
-#filmRequest{display:flex;align-items:center;gap:.5em;max-width:40vw;padding:.64em .98em;font-size:clamp(12px,1.85vmin,17px);font-weight:870;background:#144756ee;color:#fff9db;border:1.6px solid #ffe7b4;border-radius:1.5em;box-shadow:var(--shadow)}
-#filmRequest svg{width:1em;height:1em;flex:none}
-#filmRequest:hover{background:#943e36}
+#meetRequest,#filmRequest{display:flex;align-items:center;gap:.5em;max-width:40vw;padding:.64em .98em;font-size:clamp(12px,1.85vmin,17px);font-weight:870;background:#144756ee;color:#fff9db;border:1.6px solid #ffe7b4;border-radius:1.5em;box-shadow:var(--shadow)}
+#meetRequest svg,#filmRequest svg{width:1em;height:1em;flex:none}
+#meetRequest:hover,#filmRequest:hover{background:#943e36}
 .onDisplay,.displayChoice{padding:.84em 1em;background:#e8f1d7;border:1px dashed #9aaa70;color:#304743;font-weight:850;border-radius:16px;text-align:center;margin:.4em 0 .82em}
 .displayChoice{display:grid;gap:.5em;justify-items:center}
 .knits{display:grid;gap:.6em;margin:.6em 0}
@@ -1906,6 +1917,7 @@ body.largeText #panel.casepage #inside .statement{font-size:clamp(20px,3.04vmin,
     <div id="mates"></div>
     <button id="bellStrip" aria-live="polite" hidden></button>
     <button id="received" data-cmd="openGift" aria-live="polite" hidden></button>
+    <button id="meetRequest" data-cmd="partner" aria-live="polite" hidden></button>
     <button id="filmRequest" data-cmd="filmOffer" aria-live="polite" hidden></button>
   </section>
   <div class="rightStack">
@@ -10868,7 +10880,13 @@ function lobby({join='',status,onOpen,onClose,onData,onSound=()=>{},onMic=()=>{}
  }
  async function mic(on){
    if(!live)return false
-   if(!on){micRequest++;openingMic=false;microphone?.getTracks().forEach(t=>t.stop());microphone=null;clearCall();send({t:'mic',v:false});onMic(false,rxMic);return false}
+   if(!on){
+     micRequest++;openingMic=false
+     // Canceling a permission prompt must leave an inbound-only call intact.
+     if(!microphone)return false
+     microphone.getTracks().forEach(t=>t.stop());microphone=null
+     clearCall();send({t:'mic',v:false});onMic(false,rxMic);return false
+   }
    if(microphone)return true
    if(openingMic)return false
    const request=++micRequest
@@ -24135,19 +24153,120 @@ function menu(){
  <div class="row">${btn('wings','Wardrobe','wing')}${btn('memories','Memories','heart')}</div>
  <div class="row">${btn('guide','Controls','help')}${btn('prefs','Settings','gear')}</div>
  <div class="row">${btn('pets','Pets','paw')}${btn('logCard','Travel diary','letter')}</div>
- <div class="row">${btn('trials','Airmail','plane')}${g.solo?'':btn('partner','Room & voice','sound')}</div>
+ <div class="row">${btn('trials','Airmail','plane')}${g.solo?'':btn('partner','Together & voice','link')}</div>
  <div class="row">${btn('north',g.p[g.me].room?'Center camera':'Face north','compass','mini')}${!g.p[g.me].room&&S.navigate.goal(g)?btn('facePin','Face destination','arrow','mini'):''}</div>
  ${g.saveFailed&&!g.guest?btn('trySave','Retry autosave','save','filled'):''}
  ${g.guest?'':btn('backupNow','Download save backup','download','mini')}
  ${btn('quit',g.saveFailed?'Leave…':'Save & leave','exit','warn')}
  </div><small>${g.saveFailed?g.guest?g.p[1-g.me].name+'’s browser couldn’t save. Stay connected.':'Autosave stopped. Check available browser storage, then retry.':g.guest?g.p[1-g.me].name+'’s browser autosaves for both of you.':g.savedTime?'Autosaved here at '+new Date(g.savedTime).toLocaleTimeString()+'.':'Autosaving in this browser…'}</small>`)
 }
+// Invitations are room-local. A packet can change the invitation, never a courier's position.
+function sendVisit(g,op,id){
+ if(g?.active&&g.canInvite&&g.net?.live&&!g.suspended&&g.net.send({t:'visit',op,id}))return true
+ toast('Waiting for your partner to reconnect.')
+ return false
+}
+function setVisit(g,value){
+ g.rendezvous=value;g.uiAt=0
+ S.dismissToast('rendezvous')
+ ui.updateTogether(g)
+}
+function heart(g,from){
+ const p=g.p[g.me]
+ if(!g.cin&&!g.photo&&!g.pending){
+   S.renderer.current.effect({fx:'heart',id:'player',by:p.id},p)
+   sound.play('heart')
+ }
+ toast(from?g.p[1-g.me].name+' sent you a heart ♥':'Heart sent to '+g.p[1-g.me].name+' ♥',2600,from,'littleHeart')
+}
+ui.visitPacket=(g,{op,id})=>{
+ if(!g.canInvite)return
+ const r=g.rendezvous,other=1-g.me,name=g.p[other].name
+ if(op==='heart'){
+   if(!(g.heartIn>g.clock)){g.heartIn=g.clock+2.5;heart(g,true)}
+   return
+ }
+ if(!Number.isSafeInteger(id)||id<1)return
+ if(op==='ask'){
+   // Crossed invitations resolve to Papi's request on both screens.
+   if(r&&r.by<=other)return
+   setVisit(g,{by:other,id})
+   if(mode!=='voice')sound.play('wave')
+   return
+ }
+ if(!r||r.id!==id)return
+ if(op==='cancel'&&r.by===other){setVisit(g,null);return}
+ if(r.by===g.me&&(op==='yes'||op==='no')){
+   setVisit(g,null)
+   toast(name+(op==='yes'?' joined you.':' can’t meet just yet.'),3000,mode!=='voice','rendezvous')
+ }
+}
+ui.arrived=g=>{
+ const r=g.rendezvous
+ if(r&&sendVisit(g,r.by===g.me?'cancel':'yes',r.id))setVisit(g,null)
+}
+commands.visit=(op,button)=>{
+ const g=S.g,r=g?.rendezvous
+ if(!g?.active||!g.canInvite||g.suspended||g.cin||g.pending||mode!=='voice')return
+ if(op==='heart'){
+   if(g.heartOut>g.clock)return
+   if(sendVisit(g,op)){g.heartOut=g.clock+2.5;close();heart(g,false)}
+ }else if(op==='ask'&&!r){
+   const id=g.visitSequence=(g.visitSequence||0)+1
+   if(sendVisit(g,op,id))setVisit(g,{by:g.me,id})
+ }else if(r&&button.closest('#meetChoices')?.dataset.ticket===r.by+'-'+r.id){
+   if(op==='yes'&&r.by!==g.me)return S.meet()
+   if(op===(r.by===g.me?'cancel':'no')&&sendVisit(g,op,r.id))setVisit(g,null)
+ }
+}
+ui.updateTogether=g=>{
+ const r=g.rendezvous,q=g.p[1-g.me],incoming=r&&r.by!==g.me
+ const badge=$('meetRequest')
+ badge.hidden=!incoming
+ if(incoming&&badge.dataset.by!==q.name){
+   badge.dataset.by=q.name;badge.innerHTML=I('link')+esc(q.name)+' wants to meet'
+ }
+ if(mode!=='voice'||!g.net)return
+ const place=q.room?S.homeFor(q).name:S.names[S.motion.island(q.x,q.z)?.i]||'Bellweather Bay'
+ const status=q.name+' · '+(q.flying&&!q.room?'Flying over ':'')+place+(g.away?' · Away':'')
+ if($('meetPlace').textContent!==status)$('meetPlace').textContent=status
+ const choices=$('meetChoices'),ticket=r?r.by+'-'+r.id:g.canInvite?'idle':'legacy'
+ if(choices.dataset.ticket!==ticket){
+   const hadFocus=choices.contains(document.activeElement)
+   choices.dataset.ticket=ticket
+   choices.innerHTML=incoming?
+    '<strong>'+esc(q.name)+' wants you to join them.</strong><div class="row">'+btn('visit','Go to '+q.name,'wing','filled','yes')+btn('visit','Not now','','','no')+'</div>':
+    r?'<strong>Waiting for '+esc(q.name)+' to join you</strong>'+btn('visit','Withdraw invitation','back','mini','cancel'):
+    '<div class="row">'+btn('meet','Go to '+q.name,'wing','filled')+(g.canInvite?btn('visit','Invite here','link','','ask'):'')+'</div>'
+   if(hadFocus)choices.querySelector('button')?.focus({preventScroll:true})
+ }
+ $('meetHeart').hidden=!g.canInvite
+ const e=g.book.echo?.round,a=g.book.air?.offer,f=g.offer
+ const list=$('meetActivities'),key=[!!e?.calls&&!e.live&&e.lead!==g.me,a?.by===q.id,f?.by===q.id,!!g.ping].join('-')
+ if(key!==list.dataset.state){
+   list.dataset.state=key
+   list.innerHTML=(e?.calls&&!e.live&&e.lead!==g.me?btn('echo','Pip’s duet invitation','music','mini'):'')+
+    (a?.by===q.id?btn('trials','Airmail relay invitation','plane','mini'):'')+
+    (f?.by===q.id?btn('filmOffer','Replay invitation','play','mini'):'')+
+    (g.ping?btn('map','See '+q.name+'’s pin','pin','mini'):'')
+   list.hidden=!list.childElementCount
+ }
+}
 function partner(){
  const g=S.g;if(!g?.net)return
- open('voice',header('Room · '+g.net.room,'Together','link')+`<p>${g.p.map(p=>esc(p.name)).join(' &amp; ')} · ${g.net.live?'Connected':'Reconnecting'}${g.net.ping?' · '+g.net.ping+' ms round trip':''}</p>
- <div class="stack">${btn('mic',g.net.micOn?'Turn my mic off':'Turn my mic on',g.net.micOn?'micOff':'mic')}
- ${btn('mutePeer',g.mutePeer?'Hear my partner':'Mute my partner','sound')}</div>
- <small>Only the other person in this room can hear you with your mic on. Nothing is recorded by the game.</small>`,menu)
+ const previous=mode==='menu'||mode==='voice'&&pop===menu?menu:null
+ open('voice',header('Room · '+g.net.room+(g.net.ping?' · '+g.net.ping+' ms':''),'Together','link')+`
+ <div class="meetCard">
+ <div class="meetHeading">${S.sticker(g.me?'fox':'bunny')}<b id="meetPlace"></b></div>
+ <div id="meetChoices" class="stack" aria-live="polite"></div>
+ <div id="meetActivities" class="stack" hidden></div>
+ </div>
+ <div class="stack">
+ ${btn('visit','Send a heart','heart','mini','heart','meetHeart')}
+ <div class="row">${btn('mic',g.net.openingMic?'Cancel mic request':g.net.micOn?'Turn my mic off':'Turn my mic on',g.net.micOn?'micOff':'mic')}
+ ${btn('mutePeer',g.mutePeer?'Hear my partner':'Mute my partner','sound')}</div></div>
+ <small>Only your partner hears you when your mic is on. The game doesn’t record you.</small>`,previous)
+ ui.updateTogether(g)
 }
 S.dismissToast=tag=>{
  const g=S.g
@@ -28018,7 +28137,11 @@ function update(g,v,n){
    $('quest').dataset.cmd=solving?'caseBoard':'journal'
    $('quest').setAttribute('aria-label',solving?'Open casebook':'Open journal')
    const partner=other.room?' · '+S.homeFor(other).name:''
-   const names=g.p.map((h,i)=>`<span class="mate ${i===g.me?'mine':''}">${S.sticker(i?'bunny':'fox')}${esc(h.name)}${i===g.me?'<small>You</small>':h.room?'<small>'+esc(S.homeFor(h).name)+'</small>':''}${(i===g.me?g.voice:g.partnerVoice)?I('mic'):''}</span>`).join('')
+   ui.updateTogether(g)
+   const names=g.p.map((h,i)=>{
+     const link=!g.solo&&i!==g.me
+     return `<${link?'button data-cmd="partner" title="Together · invites and voice"':'span'} class="mate ${i===g.me?'mine':''}">${S.sticker(i?'bunny':'fox')}${esc(h.name)}${i===g.me?'<small>You</small>':h.room?'<small>'+esc(S.homeFor(h).name)+'</small>':''}${(i===g.me?g.voice:g.partnerVoice)?I('mic'):link?I('link'):''}</${link?'button':'span'}>`
+   }).join('')
    setHTML('mates',names,names)
    let loc=room?.name||S.names[M.island(p.x,p.z)?.i]||(p.flying?'Over the bay':'Bellweather Bay')
    if(g.seenArea!==loc){
@@ -35352,7 +35475,8 @@ function activate(g,start,intro){
  if(!g.guest){S.trials.resume(g);sendState(g)}
  if(!g.frame){S.renderer.current.reset();g.frame=requestAnimationFrame(frame)}
  if(!g.guest)archive(g,true)
- g.net?.send({t:'presence',away:document.hidden})
+ g.rendezvous=null;g.canInvite=false;S.dismissToast('rendezvous')
+ g.net?.send({t:'presence',away:document.hidden,invites:true})
  if(!g.guest)moviePresence(g)
  if(!intro&&!g.cin&&!g.pending){S.toast('Welcome back to Bellweather Bay.');g.learned=true}
 }
@@ -35389,7 +35513,9 @@ function packet(g,m){
  if(g.guest&&t==='start'&&Number.isFinite(m.start)&&(!g.active||g.suspended)){activate(g,m.start,!!m.intro);return}
  if(!g.active||g.suspended)return
  if(t==='lagoon'){S.lagoon?.(g,m);return}
+ if(t==='visit'){ui.visitPacket(g,m);return}
  if(t==='presence'){
+   if(m.invites===true)g.canInvite=true
    g.away=m.away===true;g.uiAt=0
    if(!g.guest)moviePresence(g)
    return
@@ -36068,6 +36194,7 @@ function meet(){
  }
  g.cam.yaw=0;g.cam.pitch=.73;g.sent=0;g.uiAt=0;S.renderer.current.reset()
  sound.play('takeoff');S.toast('Together again.');sendMove(g,true)
+ ui.arrived(g)
 }
 
 function sendMove(g,force=false){
@@ -36204,8 +36331,10 @@ Object.assign(ui.commands,{
  meet,find:()=>ui.commands.map(),linkUp:()=>sendPing(),emote:k=>{ui.close();emote(k)},
  entry:v=>{const q=near(S.g).find(a=>a.id===v);if(q)interact(q)},
  mic:async()=>{const g=S.g;if(!g?.net)return
-   const mic=await g.net.mic(!g.net.micOn&&!g.net.openingMic)
-   if(S.g===g&&ui.mode==='voice')ui.partner()
+   const request=g.net.mic(!g.net.micOn&&!g.net.openingMic)
+   if(g.net.openingMic&&ui.mode==='voice')ui.commands.partner()
+   const mic=await request
+   if(S.g===g&&ui.mode==='voice')ui.commands.partner()
    if(mic)S.toast('Your mic is on.')
  },
  replay
