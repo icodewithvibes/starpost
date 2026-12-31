@@ -904,6 +904,31 @@ body:has(#mapSignal:not([hidden]))>#alerts{top:calc(var(--pad) + 104px)}
 #panel.voice .row .btn{padding-inline:.62em}
 @media(max-width:510px),(max-height:570px){#panel.voice .row .btn{font-size:14px}.meetCard{gap:.55em;padding:.65em}.meetHeading .artIcon{font-size:2em}}
 
+.coachClue{padding:.7em .96em;border-radius:1em;background:#efe1cb;border:1px dashed #bf966a}
+.coachClue summary{cursor:pointer;font-weight:850}
+.coachClue p{margin:.5em 0 0}
+#quest strong:after{content:' ?';display:inline-grid;place-items:center;vertical-align:middle;background:#286369;color:#fff7e5;width:1.25em;height:1.25em;border-radius:50%;font:900 .76em Round;margin-left:.55em}
+#quest[data-cmd=caseBoard] strong:after{display:none}
+
+.waveCard{display:grid;gap:.42em;padding:.95em 1.08em;border:2px solid #377b83;border-radius:1.28em;color:#fdf6d4;background:radial-gradient(ellipse at top right,#398889 0,transparent 61%),repeating-linear-gradient(166deg,#184956 0,#174b58 12px,#184956 14px);box-shadow:inset 0 0 0 3px #99d2c53d}
+.waveCard b{font:850 1.2em Book,serif}
+.waveCard span{color:#fff8ec;font-weight:720;line-height:1.35}
+#panel.boats .row .btn,#panel.seaLetter .row .btn{padding-inline:.52em}
+.seaPaper{white-space:pre-line;line-height:1.55;margin:.86em auto;padding:1em 1.25em;background:repeating-linear-gradient(180deg,#fff9ed 0,#fff9ed 1.49em,#e6e4d8 1.55em);background-position:0 1em;box-shadow:0 3px 0 #e4c391;border-inline-start:4px solid #d8755b;border-radius:.35em}
+#seaReply:empty{display:none}
+.lamps .btn .ico{color:#d76220;fill:currentColor}
+.lamps .lamp1 .ico{color:#319697}
+.lamps .lamp2 .ico{color:#d24b67}
+.fishBook{display:grid;grid-template-columns:1fr 1fr;gap:.35em;font-size:.88em}
+.fishBook span{padding:.52em;border:1px dashed #ad855a;border-radius:.65em;color:#7d6351}
+.fishBook .caught{background:#fcf6e4;border-style:solid;color:#174950;font-weight:920}
+#reel{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);padding:.72em .98em .84em;color:#fff5dc;width:min(305px,64vw);text-align:center;background:#113e52ed;border:2px solid #f7d49b;border-radius:1.45em;box-shadow:var(--shadow);font-size:clamp(12px,1.85vmin,17px)}
+#reel>div{height:.85em;position:relative;background:#326473;border-radius:1em;margin-top:.65em}
+#reel i{position:absolute;width:27.2%;height:100%;top:0;border-radius:.8em;background:linear-gradient(90deg,#68d5be 28%,#ffd57f 28% 72%,#68d5be 72%)}
+#reel span{position:absolute;top:50%;height:1.66em;width:.62em;transform:translate(-50%,-50%);border:2px solid #fff7da;background:#d84037;box-shadow:0 2px 5px #112e4077;border-radius:1em}
+#playDate,#boatJoin{background:#164d60;color:#fff9e8;padding:.65em 1.06em;max-width:42vw;border:2px solid #ffdfab;font-size:clamp(12px,1.9vmin,17px);box-shadow:var(--shadow);border-radius:1.65em;font-weight:890}
+@media(max-height:480px){#reel{bottom:28%;padding:.47em .85em}}
+
 /* Small folded notes and letter seals. */
 body.largeText #panel:not(.atlas){font-size:clamp(17px,2.3vmin,23px)}
 body.largeText #subtitle{font-size:clamp(19px,3.45vmin,36px)}
@@ -5688,6 +5713,117 @@ function create(scene){
  floatBoat(16.375,8.795,.63,()=>sloop(teal,0x438aae),.876);
  floatBoat(-13.94,-10.8,-1.523,()=>sloop(roof,0xff8d54),.842);
 
+ // The pier sloops lower their main sails when the couriers cast off.
+ function launchModel(k){
+   const paint=k?teal:0x315987,trim=k?0xf6b536:red;
+   hull(2.494,1.056,.64,paint);
+   surface(2,()=>{
+     for(let i=-5;i<=5;i++){
+       const x=i*.36,d=1.72*sqrt(1-x*x/4.99)*(1-.1*x);
+       box(x,.562,0,.344,.043,d,i%2?0xdc9c57:0xeebc79);
+     }
+     for(const u of [-.884,.539]){
+       box(u,.72,0,.524,.111,1.684,walnut);
+       box(u,.794,0,.481,.05,1.482,cream);
+       for(const s of [-1,1]){
+         box(u,.825,s*.602,.48,.02,.049,trim);
+         cyl(u,.85,s*.728,.036,.024,gold,7);
+       }
+     }
+   });
+   // Stern pennant, mail bags, fenders, mooring line and brass running lights.
+   cyl(-1.966,.56,0,.042,1.5,walnut,9);ball(-1.966,2.08,0,.071,gold);
+   face(trim,[[-1.97,2,0],[-2.672,1.832,.067],[-1.97,1.644,0]]);
+   face(cream,[[-1.98,1.937,-.002],[-2.423,1.834,.037],[-1.98,1.706,-.002]]);
+   box(-1.602,.817,0,.427,.42,.709,paint);box(-1.602,1.045,0,.448,.063,.745,trim);
+   for(const s of [-1,1]){
+     box(-1.602,.916,s*.236,.462,.322,.054,honey);
+     for(const x of [-.912,.379]){
+       const z=s*(1-.08*x);
+       beam([x,.729,z*.936],[x,.334,z+.071*s],.047,cream);
+       cyl(x,.276,z,.114,.388,cream,9);
+       cyl(x,.388,z,.118,.085,trim,9);
+     }
+     cyl(1.57,.614,.436*s,.109,.143,gold,9);
+     ball(1.57,.783,.436*s,.088,s>0?0xff7c57:0x83fff7);
+   }
+   coil(1.687,.609,0,.217);
+   box(2.112,.719,0,.314,.087,.275,honey);
+   cyl(2.112,.722,0,.043,.224,navy,8);
+   box(2.112,.953,0,.227,.062,.07,navy);
+ }
+ function courseMark(k){
+   if(k===2){
+     // A brass message canister tied to a cork float.
+     cyl(0,-.17,0,.58,.301,honey,16);cyl(0,.063,0,.592,.103,teal,16);
+     cyl(0,.156,0,.308,.934,0x138989,16);cyl(0,1.083,0,.329,.105,gold,16);
+     for(const s of [-1,1]){
+       box(0,.611,s*.3,.455,.341,.034,cream);
+       beam([-.219,.759,s*.33],[0,.577,s*.33],.018,red);
+       beam([.219,.759,s*.33],[0,.577,s*.33],.018,red);
+       ball(0,.562,s*.349,.059,red);
+     }
+     return;
+   }
+   cyl(0,-.22,0,.458,.607,k?teal:red,12);
+   cyl(0,.143,0,.464,.107,cream,12);
+   cyl(0,.35,0,.071,1.66,walnut,8);
+   ball(0,2.05,0,.135,gold);
+   const a=k?-.94:.94;
+   face(k?teal:red,[[0,2,0],[a,1.72,0],[0,1.426,0]]);
+   face(cream,[[0,1.9,.006],[a*.6,1.72,.006],[0,1.514,.006]]);
+ }
+ function makeFleet(){
+   const hulls=[0,1].map(k=>build(()=>launchModel(k)));
+   const marks=[0,1,2].map(k=>build(()=>courseMark(k)));
+   const lamp=build(()=>{
+     cyl(0,-.077,0,.195,.135,walnut,8);
+     cyl(0,.052,0,.154,.368,0xfffae3,10);
+     cyl(0,.391,0,.169,.062,red,8);
+   });
+   const lit=lamp.material=new T.MeshBasicMaterial({vertexColors:true,color:0xffffff});
+   const glow=scope.StarProps.modeler.texture(64,g=>{
+     const r=g.createRadialGradient(32,32,0,32,32,32);
+     r.addColorStop(0,'rgba(255,255,245,1)');r.addColorStop(.24,'rgba(255,239,215,.46)');r.addColorStop(1,'rgba(255,228,198,0)');
+     g.fillStyle=r;g.fillRect(0,0,64,64);
+   });
+   const lamps=Array.from({length:18},(_,i)=>{
+     const m=i?lamp.clone():lamp;
+     if(i){m.material=lit.clone();root.add(m);}
+     const light=new T.Sprite(new T.SpriteMaterial({map:glow,opacity:.48,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+     light.position.y=.36;light.scale.set(1.35,1.29,1);m.add(light);
+     return m;
+   });
+   const tackle=[1,-1].map(s=>{
+     const rod=build(()=>{
+       beam([.41,.38,.17*s],[.48,.56,1.02*s],.033,honey);
+       beam([.48,.56,1.02*s],[.52,.64,1.86*s],.022,walnut);
+       beam([.52,.64,1.86*s],[.61,.59,2.31*s],.016,cream);
+       beam([.61,.59,2.31*s],[.66,-.664,2.79*s],.011,cream);
+       ball(.66,-.68,2.79*s,.128,red);cyl(.66,-.67,2.79*s,.063,.175,cream,7);
+     });
+     const catchArt=build(()=>{
+       oval(0,0,0,.346,.172,.109,0x28c3c4,10,7);
+       oval(.037,-.068,0,.256,.114,.109,cream,8,4);
+       for(const side of [-1,1]){
+         ball(.174,.035,.087*side,.061,cream,9);
+         ball(.176,.039,.126*side,.036,navy,7);
+         face(honey,[[-.24,.004,.023*side],[-.524,.202,.03*side],[-.512,-.174,.03*side]]);
+       }
+       face(red,[[.07,.124,0],[-.16,.264,0],[-.15,.103,0]]);
+     });
+     return {rod,catchArt};
+   });
+   const wake=build(()=>{
+     for(const s of [-1,1])for(let i=0;i<14;i++){
+       const u=i/13,x=-.06-4.7*u,z=s*(1.08+u*1.14);
+       const w=.065+.058*cos(i*1.4);
+       face(i%3?0xc4f3ef:0xe7faff,[[x,0,z],[x-.337,.007,z+.072*s],[x-.174,.028,z+(.064+w)*s]]);
+     }
+   });
+   return {hulls,marks,lamps,tackle,wake,moored:boats.slice(0,2).map(o=>o.mesh)};
+ }
+ let fleet;
  const houseboat=new T.Group();
  houseboat.name='The first floating post office';
  houseboat.position.set(0,sea,-35.75);houseboat.visible=false;
@@ -6705,7 +6841,7 @@ function create(scene){
    steam.visible=halos.visible=cabinArt.userData.cover.value>.64;
    // The gangplank and deck remain visible when the cabin cuts away.
  }
- return {lanterns,root,houseboat,update,seatPose,seats,doors,
+ return {lanterns,root,houseboat,update,seatPose,seats,doors,fleet:()=>fleet??=makeFleet(),
    coverAt(id){return fadedAddresses.get(id)?.value??1;},
    get lanternVisible(){return reflector.visible&&reflector.userData.cover.value>.55;}};
 }
@@ -9675,6 +9811,7 @@ scope.StarFauna={fish,swim,dancingFish}
       result.active = s.lit
       result.progress = s.lit ? 1 : s.signal ? .5 : 0
       if (count(s) === 3) result.label = s.ready ? 'Read the log' : 'Open the lock'
+      if (!s.ready && s.route === 2 && who != null) result.label = reader(s) == null || reader(s) === who ? 'Answer Woolly' : 'Check whose turn'
     }
     if (id === 'photo') {
       result.active = s.lit
@@ -10259,7 +10396,7 @@ scope.StarFauna={fish,swim,dancingFish}
   function plateTip(s, lighthouse) {
     if (lighthouse) return s.solo ?
       'Use both brass instruments beside the light, in either order. Aim the west beam and send a reply from the east. Both instruments give you the full diagram.' :
-      'Papi, aim the beam at the west instrument. Gabriella, send the reply at the east one. Describe what you see or send your tracing. Once set, each side stays put.'
+      'Papi, use the west beam and read your three flashes aloud. Gabriella, use the east signal and name the shore in the glass. Papi aims there. Gabriella sends the flashes in reverse.'
     if (s.solo) return 'Take either plate. Pull till '+roles[1-(s.player||0)]+' says stop. As loader, read the recipe, call a shelf and load when the basket arrives. Jobs swap automatically.'
     return 'One plate each. The loader reads the recipe and calls a shelf. Pull to that shelf, then let the loader fill the basket. Stay put. Jobs swap automatically.'
   }
@@ -10505,9 +10642,9 @@ scope.StarFauna={fish,swim,dancingFish}
   }
   function lockTip(s,who) {
     const next = reader(s)
-    if (next == null) return 'Try the lock at Lantern Point, north of Post Office Square.'
-    return next === who ? roles[1-who] + ' placed the last slip. Answer Woolly at the Lantern Point lock.' :
-      'Route set. ' + roles[next] + ' can answer Woolly at the Lantern Point lock.'
+    if (next == null) return 'Lantern Point, north of the square. Open the lock between the two brass instruments.'
+    return next === who ? 'Your turn! At Lantern Point, use the center lock. Choose “Answer Woolly”.' :
+      'Done! Close your panel. Only ' + roles[next] + ' can answer at the center lock.'
   }
   function lighthouse(s, id, who, choice) {
     const page = (title, text, choices) => [say(who, id, 'Granddad Woolly', title, text, choices)]
@@ -10566,7 +10703,7 @@ scope.StarFauna={fish,swim,dancingFish}
     }
     const next = reader(s)
     if (next != null && next !== who) return card('The route is set',
-      'Docks, mill, observatory. One yellow door on three shores. I need ' + roles[next] + ' at this lock to tell me how. What do you reckon? Compare your notes.')
+      'You sorted the slips. Only ' + roles[next] + ' gets the choices now. Close this page and ask them to use “Answer Woolly” at this same lock, between the two brass instruments. Tell them what you noticed about the yellow door.')
     const question = choice === 'three' ? 'A single door, wet with the same yellow paint. Remember the fish under the floor?' :
       choice === 'wheels' ? 'I’d have liked to see Kit try that. How would he get across the channel?' :
         'The last slip clicks into place. Docks, mill, observatory. One yellow door on three different shores in four hours. What did Nell and Kit build?'
@@ -10760,8 +10897,8 @@ scope.StarFauna={fish,swim,dancingFish}
         side ? 'Reply sent. Papi can aim the west beam. You’re free to explore.' :
           'Beam steady. Gabriella can flash the east signal. You’re free to explore.', [pads[1][1-side]])
       return show('Call the house home',s.solo && !s.signal ? 'Use both brass instruments by the light, in either order.' :
-        side ? 'Use the east signal to answer the flashes in the west sight.' :
-        'Use the west beam to find the window reflected in the east glass.', s.solo && !s.signal ? [...pads[1]] : [target])
+        s.solo ? 'Read the west beam’s flashes in reverse at the east signal.' : side ? 'Use the east signal. Ask Papi for the flashes and send them in reverse order.' :
+        'Use the west beam. Ask Gabriella which shore she sees. Read her your flashes.', s.solo && !s.signal ? [...pads[1]] : [target])
     }
     if (count(s) === 3) {
       return show('The missing address', lockTip(s,who), ['beacon'])
@@ -23433,7 +23570,8 @@ function setup(){
      if(a.id>=2&&state.action==='wave')state.action='idle'
    }
    if(g.cin&&S.film.act?.(state,a.id,g,camera)===false){a.root.visible=a.dot.visible=a.vis=false;return}
-   const blend=!a.vis||firstFrame||dist(state,a)>5?1:damp(mode?7:state.action==='hug'?12:a.id===g.me?31:18,dt)
+   const seated=a.id<2&&S.boats.seat(g,state,a.id)
+   const blend=seated||!a.vis||firstFrame||dist(state,a)>5?1:damp(mode?7:state.action==='hug'?12:a.id===g.me?31:18,dt)
    a.root.visible=a.dot.visible=a.vis=true
    const contact=state.grounded&&state.land?1:smooth(((state.approach||0)-.32)/.591)
    a.x=lerp(a.x,state.x,blend);a.y=lerp(a.y,state.y,max(blend,contact));a.z=lerp(a.z,state.z,blend)
@@ -23450,6 +23588,7 @@ function setup(){
    let y=state.room?0:state.seat>=0?state.y:S.motion.surface(a.x,a.z)
    const rad=state.flying?1.47:mode?1.12:1.26
    a.dot.scale.set(rad,rad*.8,1);a.dot.material.opacity=clamp(.9-max(a.y-y,0)*.069,.25,.95)
+   if(seated)a.dot.visible=false
    a.dot.position.set(a.x,y+.029,a.z)
  }
  let space=null
@@ -23550,6 +23689,7 @@ function setup(){
     boat.rotation.y=.14*sin(PI*smooth(age/9.7))
    }
    world.update(t,dt,focus,camera,g.p,{low,night:n,story:g.story,cin:g.cin,workbench:hoistFrame>.09,hero:g.p[g.me],motion:!prefs.motion,photo:g.photo})
+   S.boats.deck(g,world,t,dt)
    for(const a of actors)body(a,g,t,dt)
    props?.update?.(t,dt,g,focus,camera,low)
    air.update(t,dt,g,focus,camera,low,gl.domElement.height,n)
@@ -23851,6 +23991,8 @@ function dialog(d){
  let buttons=(d.choices||[]).map((choice,i)=>btn('answer',choice.label+(heard.includes(S.field?.heardKey(S.g,d.id,choice.id)??choice.id)?'  ✓':''),choice.id==='letter'?'letter':choice.id==='reply'?'wing':'','option',choice.id)).join('')
  if(d.id==='shell'&&S.g.story.jobs[2]>=2)buttons+=btn('band','Play a beat with the band','cheer','filled full')
  if(d.id==='pip'&&guest&&S.g.story.harbor)buttons+=S.harbor.buttons(S.g)
+ if(d.id==='pip'&&guest)buttons+=btn('boats','Board a boat','anchor','mini')
+ if(d.id==='woolly'&&S.g.view?.targets?.includes('beacon'))buttons=btn('nextHelp','Find the lantern lock','compass','filled')+buttons
  buttons+=S.casefile?.dialog?.(S.g,d)||''
  const card=d.id==='photo'&&S.g.story.done&&d.title===StarTale.postcard(S.g.story).title
  if(card)buttons+=btn('morning','Open the morning post','letter','filled')+btn('card','Keep this postcard','camera')
@@ -23945,7 +24087,7 @@ function lastStop(n,me){
 }
 function saveCard(n,me){
  const s=n.story,c=s.casefile,phase=c?.phase
- const title=phase===3?'Friday · Two seats':phase?'A Minute Fast · '+Object.keys(c.clues).length+'/12 clues':StarTale.view(s,me).chapter
+ const title=n.book?.seaLog?.chapter?'The other Friday':phase===3?'Friday · Two seats':phase?'A Minute Fast · '+Object.keys(c.clues).length+'/12 clues':StarTale.view(s,me).chapter
  return '<section class="filePost"><div>'+badge(me)+'</div><div><strong>'+esc(title)+'</strong><small>'+esc(lastStop(n,me))+' · '+n.saw.length+'/8 scenes</small><small>'+esc(new Date(n.at).toLocaleString())+'</small></div></section>'
 }
 function fileDesk(type,me){
@@ -24023,7 +24165,7 @@ function startScreen(type,code='',reclaim=null,pick=null,select=false){
  commands.courier=v=>{if(mode==='start')startScreen(type,roomNow(),reclaim,+v,true)}
  let mail=guest?`<label class="field"><span>Your partner’s room code</span><input id="room" autocapitalize="characters" class="code" value="${esc(code)}" autocomplete="off" spellcheck="false" placeholder="ABC123" maxlength="16" required></label>`:''
  const c=last?.story.casefile
- const chapter=c?.phase===3?(c.friday&1<<me?'After Friday':'Friday · Two seats'):c?.phase?'A Minute Fast · '+Object.keys(c.clues).length+'/12 clues':c?.reserved?'A night letter':resume?StarTale.view(last.story,me).chapter:''
+ const chapter=last?.book?.seaLog?.chapter?'The other Friday':c?.phase===3?(c.friday&1<<me?'After Friday':'Friday · Two seats'):c?.phase?'A Minute Fast · '+Object.keys(c.clues).length+'/12 clues':c?.reserved?'A night letter':resume?StarTale.view(last.story,me).chapter:''
  const more=resume?`<label class="field"><span>Where to begin</span><select id="where"><option value="resume">Continue · ${esc(chapter)}</option><option value="new">Start a new adventure</option></select></label>`:''
  const info=reclaim?other+' can rejoin automatically. Keep this tab open.':guest?'Enter the code from '+other+'. The host’s device saves progress for both of you.':solo?other+' will follow you and help with the puzzles.':resume?'Last stop · '+lastStop(last,me)+'. Choose Continue, create a room, then send '+other+' the new invite link.':'Send '+other+' your room code. This browser saves progress for both of you.'
  open('start',header(sub,title,me?'bunny':'fox')+roles+'<p class="roleCopy">'+info+'</p>'+`
@@ -24148,6 +24290,8 @@ function menu(){
  const g=S.g;if(!g)return
  open('menu',header(g.solo?'Solo adventure':'Together · '+g.net.room,'Starpost','letter')+`<div class="stack">
  ${btn('back','Keep exploring','play','filled')}
+ <div class="row">${btn('nextHelp','What next?','compass')}${btn('boats','Boats & fishing','anchor')}</div>
+ ${g.solo?'':btn('playDate','Play together','heart','mini')}
  ${S.casefile?.entry(g)||''}
  <div class="row">${btn('journal','Journal','book')}${btn('map','Map','map')}</div>
  <div class="row">${btn('wings','Wardrobe','wing')}${btn('memories','Memories','heart')}</div>
@@ -24262,6 +24406,7 @@ function partner(){
  <div id="meetActivities" class="stack" hidden></div>
  </div>
  <div class="stack">
+ ${btn('playDate','Play together','heart','mini')}
  ${btn('visit','Send a heart','heart','mini','heart','meetHeart')}
  <div class="row">${btn('mic',g.net.openingMic?'Cancel mic request':g.net.micOn?'Turn my mic off':'Turn my mic on',g.net.micOn?'micOff':'mic')}
  ${btn('mutePeer',g.mutePeer?'Hear my partner':'Mute my partner','sound')}</div></div>
@@ -27670,6 +27815,8 @@ function anchors(g){
 function view(g,who=g.me){
  const p=g.p[who],s=g.story,positions=g.p.map(outside)
  const own=who===g.me
+ const sailing=S.dates.objective(g,who)||S.boats.objective(g,who)
+ if(sailing)return sailing
  const mystery=S.casefile?.objective?.(g,who)
  if(mystery)return mystery
  const dinner=own&&S.supper.objective(g)
@@ -27808,7 +27955,78 @@ function showMail(g){
  }
  b.hidden=false
 }
-S.guide={returnTrip,rememberRoute,anchors,view,resolve,journalId,start,pick,approach,walk,inbox,opened,showMail}
+// Resolve a single next action, keeping manual pins and private clues intact.
+function hintFor(g,v){
+ const s=g.story,i=g.me,name=g.p[1-i].name,id=v.targets?.[0],p=g.p[i]
+ if(!id||v.case||v.boat)return {}
+ if(id==='beacon'&&!s.ready){
+   const hand=s.route===2&&!g.solo&&[0,1].includes(s.sortedBy?.[1])
+   const wait=hand&&s.sortedBy[1]===i
+   return {id,wait,how:wait?'You placed the second slip. Tell '+name+' to use the lock between the brass instruments. Only their screen has the three choices. Close your pages to watch together.':
+     s.route===2?'Use “Answer Woolly” between the brass instruments. How could the same yellow door visit three shores in one evening?':'At Lantern Point use the center lock, between the two brass instruments. Put the postmarks in time order. Read the times on the three slips in your journal.',
+     answer:wait?'Share this clue with '+name+' — you can hear fish underneath the floor.':s.route===2?'Choose “One house on two boats”.':s.route===1?'Second stop — Apricot Hill mill.':'First stop — Bellwater Docks.'}
+ }
+ if(/^cape[WE]$/.test(id)){
+   const wait=!g.solo&&!!(s.signal&(1<<i))
+   return {id,wait,how:wait?'You’re set. '+name+' has the other instrument. Leave your page open to compare clues, then close it to watch the scene.':
+     g.solo?'The glass shows which shore to aim at. Read the west flashes backwards to send the reply on the east side.':
+     i?'Stand east of the lock. Tell Papi which shore the glass shows. Ask him for his three flashes and send them back in reverse.':'Stand west of the lock. Tell Gabriella the flashes from left to right. Ask her which shore she sees and aim there.',
+     answer:g.solo?'West beam — twin pines. East signal — short, short, long.':i?'East signal — short, short, long.':'West beam — the twin pines.'}
+ }
+ if(id==='pip'||/^bell/.test(id)){
+   const call=s.score||s.notes
+   return {id:call?'bellM':'pip',how:call?'Walk up to each bell and ring it once per note. '+(g.solo?'Check Pip’s call in the journal.':'Read both journal hints out loud. You share one five-note sequence.'):'Find Pip in his captain’s hat south of the bells. Ask how to make the harbor call.',
+     answer:call?'Low, high, high, middle, low. You have '+s.notes+' of 5 in order.':''}
+ }
+ if(id==='chart'||/^dial/.test(id)){
+   const side=s.dial[0]===2?1:s.dial[1]===3?0:g.solo?0:i
+   return {id:s.chart?(side?'dialE':'dialW'):'chart',how:!s.chart?'Read the chart in the middle of the observatory first. The brass dials unlock when you do.':(g.solo?'Read both hints in the journal. ':'Read your half of the journal to '+name+'. ')+(side?'The east needle is one turn clockwise from the west needle.':'Sunset is west. Turn left a quarter circle from there.'),answer:s.chart?'West dial — South. East dial — West.':''}
+ }
+ if(/^mill/.test(id))return {id,how:'Stand on '+(id==='millW'?'the west':'the east')+' brass plate. '+(g.solo?'Your partner takes the other one.':'Ask '+name+' to stand opposite you.')+' The loader calls an ingredient, the other player pulls to that shelf, then the loader loads it. Stay on the plates when jobs swap.',answer:s.haul?'Second load — sugar on shelf 3.':'First load — lemons on shelf 2.'}
+ if(id==='photo')return {id,wait:!g.solo&&(s.again||s.date)[i]>=0,how:'Walk behind the lighthouse, towards the water. Use the camera on the star mosaic. '+(g.solo?'Choose both halves of your postcard.':'Each of you signs one half.')}
+ return {id,how:v.objective}
+}
+function suggested(g,v=g.view){
+ if(!v||v.case||v.boat||g.cin||g.pending||g.story.done&&!g.story.again)return null
+ const a=hintFor(g,v)
+ if(!a.id||a.wait)return null
+ const q=find(a.id)||point(a.id,true)
+ if(!q||g.p[g.me].room)return null
+ return q
+}
+ui.commands.nextHelp=()=>{
+ const g=S.g,v=view(g),p=g.p[g.me],a=hintFor(g,v)
+ if(v.play)return ui.commands.playDate()
+ if(v.boat)return S.boats.open()
+ if(v.case)return ui.commands.caseBoard()
+ if(!a.id)return ui.commands.journal()
+ const q=find(a.id)||point(a.id,true),label=q?.name||'the next stop'
+ const {btn,header}=ui
+ S.closest(g)
+ const near=g.near.find(k=>k.id===a.id)
+ const act=near?near.label:p.flying&&q&&dist(p,q)<3.8?'Land here':'Show me the way'
+ const place=q?S.names[S.motion.island(q.x,q.z,true)?.i]:''
+ const todo=p.room&&p.room!==a.id?'Step outside first. '+a.how:a.how
+ ui.open('nextHelp',header(g.p[g.me].name+' · '+v.chapter,'What next?','compass')+
+ '<div class="meetCard"><strong>'+esc(a.wait?g.p[1-g.me].name+'’s turn':(place?place+' · ':'')+label)+'</strong><span>'+esc(todo)+'</span></div>'+
+ '<div class="stack">'+(a.wait?btn('back','Back to the bay','check','filled'):q?btn('followNext',p.room?'Show on map':act,near?'check':'pin','filled',a.id):'')+
+ (a.answer?'<details class="coachClue"><summary>Show a stronger hint</summary><p>'+esc(a.answer)+'</p></details>':'')+
+ '<div class="row">'+btn('journal','Read journal','book','mini')+btn('map','Map','map','mini')+'</div></div>')
+}
+ui.commands.followNext=id=>{
+ const g=S.g,p=g.p[g.me],v=view(g),a=hintFor(g,v)
+ if(a.id!==id||a.wait)return ui.commands.nextHelp()
+ if(p.room)return ui.commands.showMap(id)
+ S.closest(g)
+ const near=g.near.find(k=>k.id===id)
+ ui.close()
+ if(near)return S.interact(near)
+ if(p.flying&&find(id)&&dist(p,find(id))<3.8)return S.act('fly')
+ if(find(id))ui.commands.track(id)
+ else ui.commands.trackdoor(id)
+ ui.commands.facePin()
+}
+S.guide={suggested,returnTrip,rememberRoute,anchors,view,resolve,journalId,start,pick,approach,walk,inbox,opened,showMail}
 })(window.S,StarTale)
 
 </script>
@@ -27848,7 +28066,7 @@ function nearestIsland(p){return M.island(xyz(p).x,xyz(p).z,true)}
 function tracked(g){
  return g.track?S.guide.resolve(g,g.track,g.trackingDoor):null
 }
-function goal(g){return S.trials?.target(g)||tracked(g)||S.atlasRoute?.target(g)||g.ping||S.pets.trail(g)}
+function goal(g){if(S.dates.tag(g))return null;if(S.boats.aboard(g))return S.boats.target(g);return S.trials?.target(g)||tracked(g)||S.atlasRoute?.target(g)||g.ping||S.pets.trail(g)||S.guide.suggested(g)}
 S.navigate={tracked,goal}
 function markers(g,v,n){
  const me=g.p[g.me],other=g.p[1-g.me],same=(me.room||'')===(other.room||''),track=g.track||g.ping?.id
@@ -28135,7 +28353,8 @@ function update(g,v,n){
    S.guide.showMail(g)
    const solving=g.view?.case
    $('quest').dataset.cmd=solving?'caseBoard':'journal'
-   $('quest').setAttribute('aria-label',solving?'Open casebook':'Open journal')
+   $('quest').dataset.val=solving?'':'guide'
+   $('quest').setAttribute('aria-label',solving?'Open casebook':'What next? Get directions and a hint')
    const partner=other.room?' · '+S.homeFor(other).name:''
    ui.updateTogether(g)
    const names=g.p.map((h,i)=>{
@@ -28154,18 +28373,18 @@ function update(g,v,n){
    const dinner=p.room==='houseboat'&&S.supper.invited(g)
    const route=room&&(tracked(g)||g.ping)
    const leaving=route&&route.id!==p.room
-   const inside=room&&(!dinner||g.story.done)&&!a.case
+   const inside=room&&(!dinner||g.story.done)&&!a.case&&!a.boat
    const here=room&&StarNeighbors.list[p.room]
    const met=room&&(StarNeighbors.absent?.(p.room,g)||g.met?.includes(p.room)||g.keeps[p.room+'-'+g.me])
    const indoors=room&&(leaving?'Step outside, then follow the route to '+route.name+'.':met?here.verb+' at the counter. Use the exit to go back outside.':'Talk to '+here.name+' or try the counter.')
    text('chapter',inside?(leaving?'Next · '+route.name:here?.activity||loc):a.chapter)
-   text('goal',g.pending?(g.otherTask?other.name+' is '+g.otherTask+'. The scene will wait.':'Ready for the next scene together…'):inside?indoors:!room&&!a.case&&!g.track&&S.atlasRoute?.objective(g)||a.objective)
+   text('goal',g.pending?(g.otherTask?other.name+' is '+g.otherTask+'. The scene will wait.':'Ready for the next scene together…'):inside?indoors:!room&&!a.case&&!a.boat&&!a.play&&!g.track&&S.atlasRoute?.objective(g)||a.objective)
    S.harbor.update(g,p)
    show('radar',!room&&($('bellStrip').hidden||$('bellStrip').classList.contains('echoFar')));show('micBtn',!g.solo)
    if(!g.solo)setHTML('micBtn',''+g.voice,I(g.voice?'mic':'micOff'))
    show('wings',!room)
-   setHTML('wings',(p.flying?'land':'fly')+S.controls.padLabel('fly','KeyF'),S.sticker(p.flying?'compass':'plane')+(p.flying?'Land':'Fly')+' <kbd>'+S.controls.padLabel('fly','KeyF')+'</kbd>')
-   setHTML('emoteButton',S.controls.padLabel('emote','KeyQ'),S.sticker('heart')+'Emotes <kbd>'+S.controls.padLabel('emote','KeyQ')+'</kbd>')
+   if(!S.boats.aboard(g))setHTML('wings',(p.flying?'land':'fly')+S.controls.padLabel('fly','KeyF'),S.sticker(p.flying?'compass':'plane')+(p.flying?'Land':'Fly')+' <kbd>'+S.controls.padLabel('fly','KeyF')+'</kbd>')
+   if(!S.boats.aboard(g))setHTML('emoteButton',S.controls.padLabel('emote','KeyQ'),S.sticker('heart')+'Emotes <kbd>'+S.controls.padLabel('emote','KeyQ')+'</kbd>')
    let help=''
    if(g.clock<g.helpUntil&&!room&&!p.flying&&!near&&g.story.open){
     help=S.controls.device==='touch'||matchMedia('(pointer:coarse)').matches?'Drag the left stick to move. Swipe to look around.':S.controls.device==='pad'?'Sticks to move and look  ·  '+S.controls.face('use')+' to interact  ·  '+S.controls.face('fly')+' to fly':'<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span>Drag to look</span><span><kbd>E</kbd> Interact</span><span><kbd>F</kbd> Fly</span>'
@@ -28192,6 +28411,9 @@ function update(g,v,n){
    let h=(S.controls.device==='touch'?'':'<button data-cmd="cycle" class="cycleHint" aria-label="Cycle actions">'+(S.controls.device==='pad'?S.controls.face('cycle'):'Tab')+' ↻</button>')+others.map(q=>`<button data-cmd="entry" data-val="${esc(q.id)}">${esc(q.label)}</button>`).join('')
    setHTML('extraAction',h,h);extra.hidden=false
  }else extra.hidden=true
+ S.dates.hud(g)
+ S.boats.hud(g)
+ if(S.dates.tag(g))show('wings',false)
  markers(g,v,n)
  S.folio?.tick(g,v,n)
 }
@@ -28243,6 +28465,7 @@ function logPage(v=''){
 commands.showMap=id=>S.folio.map(id||'')
 function insideList(q){return $('inside').querySelector(q)}
 function emotes(){
+ if(S.boats.aboard(S.g))return commands.boats()
  const p=iso(),q=partner()
  const list=[['heart','Heart','heart'],['hug','Hug','hug'],['dance','Dance','music'],['wave','Wave','wave'],['cheer','Cheer','cheer'],['sit',p.action==='sit'?'Stand':'Sit','sit']]
  ui.open('emotes',header('Send a little love','Emotes','heart')+
@@ -28513,7 +28736,7 @@ function postcard(mode='end',pair=''){
  }
  picture(c,isPhoto?'A moment in the bay':p.title,isPhoto?'Photo':mode==='sky'?'Airmail':p.title,null,extra)
 }
-Object.assign(commands,{map:()=>atlas(),area:atlas,track:id=>track(id),trackdoor:id=>track(id,true),mapPing:id=>{close();S.sendPing(id)},journal:()=>logPage(),page:logPage,emotes,wings:wardrobe,equip,memories,souvenir,photo,closephoto,snap:()=>postcard('photo'),card:()=>postcard('end'),skycard:()=>postcard('sky'),pose:()=>{
+Object.assign(commands,{map:()=>atlas(),area:atlas,track:id=>track(id),trackdoor:id=>track(id,true),mapPing:id=>{close();S.sendPing(id)},journal:v=>v==='guide'?commands.nextHelp():logPage(),page:logPage,emotes,wings:wardrobe,equip,memories,souvenir,photo,closephoto,snap:()=>postcard('photo'),card:()=>postcard('end'),skycard:()=>postcard('sky'),pose:()=>{
   const g=S.g,p=iso()
   if(p.flying){
     g.cam.skyPose=true
@@ -29177,7 +29400,7 @@ function tick(g,v,n){
  if(!goal||p.room||working||!goal.gate&&dist(p,goal)<(marked(goal)?1.37:2.386)||busy){compass.hidden=true;return}
  const next=bearing(g,goal),theta=atan2(next.z-p.z,next.x-p.x)+g.cam.yaw
  compass.hidden=false
- const name=goal.id==='bellM'?'Bell stand':label(goal)||g.p[1-g.me].name
+ const name=goal.gate&&goal.name?goal.name:goal.id==='bellM'?'Bell stand':label(goal)||g.p[1-g.me].name
  const source=linked?ping.label+'’s ping · ':''
  const tip=S.controls.device==='pad'?'Face destination':S.controls.device==='touch'||matchMedia('(pointer:coarse)').matches?'Tap to aim':'Aim · '+S.controls.label('KeyL')
  const key=source+name+tip
@@ -34822,7 +35045,7 @@ function finish(g,curtain=false){
  ui.open('casepage',header('Case closed · June 9','Two seats','heart')+
  S.stationery.tickets(g)+
  '<p class="statement">On Monday, Posy finds two new postmarks in the clockroom. Neither will print on its own. Together, they make a pair of dancing shoes.</p>'+
- '<div class="stack">'+btn('back','Back to Bellweather Bay','heart','filled')+btn('caseRumi','The last recording','sound')+btn('caseRecap','Revisit the case','book')+btn('caseVoices','Witness archive','letter','mini')+btn('credits','Credits','star','mini')+'</div>')
+ '<div class="stack">'+S.boats.storyLink(g)+btn('back','Back to Bellweather Bay','heart','filled')+btn('caseRumi','The last recording','sound')+btn('caseRecap','Revisit the case','book')+btn('caseVoices','Witness archive','letter','mini')+btn('credits','Credits','star','mini')+'</div>')
 }
 commands.caseFinish=()=>finish(S.g)
 commands.caseRecap=()=>outcome(S.g)
@@ -35007,6 +35230,687 @@ function valid(c){
 S.casefile={valid,entry,dialog,handle,event,objective,tick,inspect,talk,counter,outside,finish,label,exterior,
  get speaker(){return ui.mode==='casepage'?lastSpeaker:''},
  view:(...args)=>S.nightstage?.view(...args),closeup:B.closeup,endView:()=>S.nightstage?.endView(),closeLook:B.closeLook}
+})(window.S)
+
+</script>
+<script>
+/* The two dock launches share a helm. Only its holder integrates motion.
+   Crew changes are ordered story events. Normal movement carries the pilot's pose.
+   The log survives leaving the bay. An empty boat always comes home. */
+;(function(S,W){
+'use strict'
+const {ui,$,esc,I,dist,clamp,sound,motion:M}=S,{btn,header,commands}=ui
+const {abs,min,max,hypot,atan2,sin,cos,PI}=Math
+const pier={id:'boatPier',name:'Bellwater pier',x:0,z:28.47,radius:2.54}
+const boats=['Red Kite','Honeybee']
+const ride=g=>g.book.ride,aboard=(g,i=g.me)=>!!(ride(g)?.crew&(1<<i))
+const helm=g=>g.p[ride(g).pilot],other=g=>g.p[1-g.me]
+const log=g=>g.book.seaLog||{},chapter=g=>log(g).chapter||0
+const unlocked=(g,i=g.me)=>g.story.casefile?.phase===3&&!!(g.story.casefile.friday&(1<<i))
+const courses=[
+ [[5,38],[16,41],[24,35],[28,26],[19,20],[13,28],[14,36],[0,42],[-8,36]],
+ [[-5,39],[-16,41],[-29,37],[-37,27],[-26,18],[-16,23],[-15,35],[-24,44],[-13,51],[0,43]]
+]
+const cases=[[3,42],[26,30],[-22,38]],home=[0,35]
+const species=['Button anchovy','Peach wrasse','Midnight sole','Sailfin perch','Ribbon eel','Moon jelly','Rose skate','Lantern koi']
+const inks=['Apricot','Sea glass','Rose']
+const clock=ms=>(ms/1000).toFixed(2)+' s'
+const nameOf=(g,i)=>g.p[i].name
+const names=['The spare key','Three tickets','A different address','Half Moon, 3:47 a.m.','Who gets the tickets?','Back before dawn','The first light','The other Friday']
+const letters=[
+ 'Posy presses the clockroom’s two new stamps together. Two little shoes appear, and a line of tiny type. “If the band is still awake, try the pier.” Tied under the boards is Tuck’s spare key. It fits three green mail floats out in the bay.',
+ 'Three tickets, punched for 3:47 in the morning. Across the backs Tuck wrote, “Dot can give me eleven minutes. Ten if the bread is good.” There’s a smear of flour where he did the arithmetic.',
+ 'A stack of programs. The address of the Half Moon Café has been crossed out. Under it someone has written “back door of the bakery, then the light, then the sorting room.” Each address has a tiny paper hinge.',
+ 'The key turns twice. Inside is a folded dance floor and a note to Rumi. “I keep saving them seats. They keep sending back the tickets. This Friday, how about we take the dance to them?”',
+ 'Rumi turns over the booking book. Three regulars have never used their seats. Dot starts baking before sunrise. Woolly watches the light. Posy sorts the first post. Who was Tuck planning this second show for?',
+ '“I told him I couldn’t fit the piano in a boat,” Rumi says. “He measured it. Twice.” She gives you the hinges. Bring the floor home to Bellwater. There’s still time before the bread comes out.',
+ 'At the mouth of the harbor, Rumi holds out two paper lanterns. “He left a space on each one. Put something there you want the night shift to see.”',
+ 'At 3:47 Dot comes out in an apron. Woolly dances with a broom. Posy starts laughing so hard she has to sit down. When the record skips, all three of them fill in the missing step.\n\nOn Tuesday the first letter through the slot is addressed to you. “Same time next week? We’ll bring the bread.”'
+]
+function valid(l){
+ return !l||typeof l==='object'&&!Array.isArray(l)&&Number.isInteger(l.chapter)&&l.chapter>=0&&l.chapter<=7&&
+ [l.fish,l.best,l.lights].every(x=>Array.isArray(x)&&x.length===2&&x.every(Number.isInteger))&&
+ l.fish.every(n=>n>=0&&n<=255)&&l.best.every(n=>n>=0)&&l.lights.every(n=>n>=-1&&n<3)
+}
+function destination(g){
+ const r=ride(g)
+ if(!r)return null
+ const c=chapter(g),b=r.mode==='race'?courses[r.course][r.step]:r.mode==='letter'?(c===5?home:cases[c-1]):null
+ if(!b)return null
+ const title=r.mode==='race'?'Gate '+(r.step+1)+' of '+courses[r.course].length:c===5?'Bellwater pier':'Mail float '+c+' of 3'
+ return {x:b[0],z:b[1],name:title,id:'sea-'+title,gate:true,y:.5}
+}
+const reach=(g,to=destination(g))=>!!to&&dist(helm(g),to)<3.55
+function pilotSpot(p,x,z,a){
+ Object.assign(p,{room:'',outside:null,x,z,y:.08,yaw:a,vx:0,vy:0,vz:0,grounded:false,flying:false,speed:0,air:0,bank:0,approach:0,land:0,launch:0,seat:-1,action:'sit',age:1.6,descent:null,boost:0})
+}
+function land(g,i){
+ const u=g.p[i],q=g.p[1-i],x=i?.78:-.78
+ const z=!q.room&&abs(q.x-x)<1.25&&abs(q.z-28.34)<1.32?26.84:28.34
+ M.landed(u,x,z);u.yaw=PI
+}
+function pose(g,e){
+ for(const i of [0,1]){
+   if(e.off&(1<<i))land(g,i)
+   if(e.on&(1<<i))pilotSpot(g.p[i],e.x,e.z,e.a)
+ }
+ if((e.off|e.on)&(1<<g.me)){
+   g.cameraBoat=null;g.cast=null;g.approach=null;g.bufferUntil=0;g.sent=0;g.uiAt=0;g.streetView=null
+   if(e.on&(1<<g.me)){g.cam.pitch=.87;g.cam.yaw=PI}
+   else{g.cam.pitch=.76;g.cam.yaw=0}
+   document.body.classList.remove('air');g.wasFlying=false
+   S.controls.clear();S.renderer.current.reset()
+ }
+}
+function handle(g,who,id,v,queue){
+ if(g.pending||g.cin)return
+ const mask=g.solo?3:1<<who,r=ride(g),on=aboard(g,who),atHelm=r?.pilot===who
+ const l=g.book.seaLog??={chapter:0,fish:[0,0],best:[0,0],lights:[-1,-1]}
+ const tell=(action,extra={})=>queue(g,[{type:'boat',action,by:who,...extra}])
+ const notify=text=>queue(g,[{type:'toast',text,who}])
+ const shift=(action,on,off,x,z,a)=>{
+   const e={on,off,x,z,a}
+   pose(g,e)
+   tell(action,e)
+ }
+ if(id==='board'){
+   if(on)return
+   const skin=v==='1'?1:0
+   if(!r)g.book.ride={skin,pilot:who,crew:mask,mode:'free'}
+   else r.crew|=mask
+   const q=r&&helm(g)
+   return shift('board',mask,0,q?q.x:skin?-5.45:5.45,q?q.z:29.14,q?q.yaw:0)
+ }
+ if(id==='read'&&unlocked(g,who)&&!l.chapter){l.chapter=1;return tell('begin')}
+ if(!on)return
+ if(id==='land'){
+   const q=helm(g)
+   r.crew&=~mask
+   if(!r.crew)delete g.book.ride
+   else if(atHelm)r.pilot=1-who
+   return shift('land',atHelm?r.crew:0,mask,q.x,q.z,q.yaw)
+ }
+ if(id==='swap'&&r.crew===3&&atHelm&&!g.solo){
+   const q=helm(g);r.pilot=1-who
+   return shift('swap',3,0,q.x,q.z,q.yaw)
+ }
+ if(id==='ask'&&!atHelm)return tell('ask')
+ if(id==='boost'&&!(r.boost>g.clock-2.7)){
+   r.boost=g.clock+1.47;return tell('boost')
+ }
+ if(id==='reel'&&/^[0-7]$/.test(v)){
+   const first=!(l.fish[who]&(1<<+v))
+   l.fish[who]|=1<<+v
+   return tell('fish',{fish:+v,first})
+ }
+ if(id==='free'&&atHelm){r.mode='free';return tell('free')}
+ if(id==='race'&&atHelm){
+   Object.assign(r,{mode:'race',step:0,course:v==='1'?1:0,start:null})
+   return tell('race')
+ }
+ const c=l.chapter
+ if(!unlocked(g,who)||!c)return
+ if(id==='letter'&&c<7){
+   if(!atHelm&&r.mode!=='letter')return notify('Ask '+nameOf(g,r.pilot)+' to follow the letter in Boats.')
+   r.mode='letter';return tell('letter')
+ }
+ if(c>=7)return
+ if(r.mode!=='letter'&&(c===4||c===6)&&atHelm)r.mode='letter'
+ if(r.mode!=='letter')return
+ if(id==='lift'&&(c<=3||c===5)&&v===String(c)&&reach(g)){
+   l.chapter++;return tell('found',{page:c===5?6:c})
+ }
+ if(id==='solve'&&c===4&&v==='crew'){l.chapter=5;return tell('found',{page:5})}
+ if(id==='light'&&c===6&&/^[012]$/.test(v)){
+   l.lights[who]=+v
+   if(g.solo)l.lights[1-who]=(+v+1)%3
+   if(l.lights.every(n=>n>=0)){
+     l.chapter=7;r.mode='free';l.finished=g.clock
+     return tell('complete')
+   }
+   return tell('light')
+ }
+}
+function progress(g,queue){
+ const r=ride(g)
+ if(!r||r.mode!=='race'||!reach(g))return
+ r.start??=g.clock
+ if(++r.step<courses[r.course].length)return queue(g,[{type:'boat',action:'gate'}])
+ const ms=max(1,Math.round((g.clock-r.start)*1000)),l=log(g)
+ const record=!l.best[r.course]||l.best[r.course]>ms
+ if(record)l.best[r.course]=ms
+ r.mode='free'
+ queue(g,[{type:'boat',action:'finish',ms,record}])
+}
+// Bow clearance includes the hull, its fenders and the fixed little launches.
+const moorings=[[10,24,4.31],[-10.3,23.2,4.31],[-7.73,13.28,4.3],[16.38,8.8,4.64],[-13.94,-10.8,4.64]]
+function water(x,z,k){
+ if(abs(x)>72||abs(z)>61)return false
+ if(abs(x)<4.42&&z>24&&z<32.32||abs(x)<6.7&&abs(z+35.75)<4.65)return false
+ if(hypot(x-(k?5.07:-4.798),z-27.9)<5.16)return false
+ if(moorings.some(([a,b,r])=>hypot(x-a,z-b)<r))return false
+ if(abs(x)<4.75&&abs(z)<19||abs(z)<4.75&&abs(x)<20)return false
+ for(const q of W.islands){
+   const a=abs(x-q.x),b=abs(z-q.z),u=q.i===7?5:q.i>=5?3.35:3.13
+   if(a>q.rx+u||b>q.rz+u)continue
+   if((a/(q.rx+u))**q.p+(b/(q.rz+u))**q.p<1)return false
+ }
+ return true
+}
+function step(g,dt,input){
+ if(!aboard(g))return false
+ const r=ride(g),p=helm(g),pilot=r.pilot===g.me
+ const x=input.x||0,z=input.z||0,m=min(1,hypot(x,z))
+ const fast=r.boost>g.clock
+ if(pilot){
+   const cap=fast?14:input.fast?10.3:7.36
+   let a=m>.08?atan2(x,z):p.yaw
+   const d=S.angle(p.yaw,a)
+   p.yaw+=clamp(d,-dt*5.37,dt*5.37)
+   p.yaw=atan2(sin(p.yaw),cos(p.yaw))
+   const dir=max(0,cos(d)),speed=cap*m*dir
+   p.speed+=(speed-p.speed)*S.damp(m>0?3.57:6.83,dt)
+   let dx=sin(p.yaw)*p.speed*dt,dz=cos(p.yaw)*p.speed*dt
+   if(!water(p.x+dx,p.z+dz,r.skin)){
+     if(water(p.x+dx,p.z,r.skin)&&abs(dx)>.01)dz=0
+     else if(water(p.x,p.z+dz,r.skin)&&abs(dz)>.01)dx=0
+     else{
+       dx=dz=p.speed=0
+       if(m>.3&&!(g.shallows>g.clock)){g.shallows=g.clock+3.4;S.toast('Shallow water. Steer away from shore.',1900)}
+     }
+   }
+   p.x+=dx;p.z+=dz;p.vx=dx/dt;p.vz=dz/dt
+ }
+ if(r.crew===3){
+   const q=g.p[1-r.pilot]
+   q.x=p.x;q.z=p.z;q.y=p.y;q.yaw=p.yaw;q.speed=p.speed;q.vx=p.vx;q.vz=p.vz
+ }
+ if(p.speed>1&&g.clock>(g.oarTime||0)){
+   g.oarTime=g.clock+1.18
+   sound.foley(.23,1.16,min(.42,.055*p.speed),.92+Math.random()*.12,0,'voyage-wake')
+ }
+ return true
+}
+function event(g,e){
+ const r=ride(g),me=e.by===g.me,mine=aboard(g),u=e.action
+ if(u!=='boost')S.dismissToast('skiff')
+ if(g.guest&&(e.on||e.off))pose(g,e)
+ const toast=(t,k=3200)=>S.toast(t,k,true,'skiff')
+ if(u==='board'||u==='land'||u==='swap'){
+   if(me&&ui.mode==='boats')ui.close()
+   if(u==='board'&&me)ui.arrived(g)
+   if(mine||me)sound.foley(.18,1.14,.67,1,0,'rowing')
+   if(!me&&!mine&&u==='board')toast(other(g).name+' is sailing. Tap “Join” to hop aboard.')
+   else if(u==='land'&&me)toast('Back at Bellwater Docks.')
+   else if(mine)toast(r.pilot===g.me?(u==='board'&&!me?other(g).name+' hopped aboard.':'You’re steering '+boats[r.skin]+'.'):nameOf(g,r.pilot)+' is steering. Try fishing!')
+   if(ui.mode==='boats')panel()
+   return
+ }
+ if(u==='begin'){
+   if(me)letterPage(0)
+   else if(unlocked(g))toast('Posy has a letter for you. Tap the story card.')
+   return
+ }
+ if(!mine&&u!=='complete')return
+ if(u==='ask'&&!me)return toast('Open Boat and pass the helm to '+other(g).name+'.')
+ if(u==='boost'){sound.foley(.1,1.2,.46,1.32,0,'splash');return}
+ if(u==='fish'){
+   ;(g.caughtAt??=[])[e.by]=g.clock
+   sound.play(e.first?'solve':'ring',e.fish%4)
+   return toast((me?(e.first?'New catch! ':'Caught '):other(g).name+' caught a ')+species[e.fish]+'.',2300)
+ }
+ if(u==='gate'){sound.play('ring',r.step%4);return}
+ if(u==='finish'){sound.play('solve');return toast('Across the line! '+clock(e.ms)+(e.record?' · New best!':''),4800)}
+ if(u==='found'||u==='complete'){
+   g.cast=null;sound.play(u==='complete'?'finish':'open')
+   if(!unlocked(g))return
+   if(!ui.visible||['boats','seaLetter'].includes(ui.mode))letterPage(u==='complete'?7:e.page)
+   else toast('A new page in the boat log. Tap the story card.')
+   return
+ }
+ if(u==='light'){
+   if(ui.mode==='seaLetter')letterPage(6)
+   else toast(nameOf(g,e.by)+' lit a lantern. Open the letter to add yours.')
+   return
+ }
+ if(u==='race'||u==='free'||u==='letter'){
+   if(me)ui.close()
+   else if(ui.mode==='boats')panel()
+   g.cast=null
+   if(u==='race')toast('Sail between the flags. Timer starts at gate 1.')
+   if(u==='letter'&&[4,6].includes(chapter(g))&&unlocked(g)&&!ui.visible)letterPage(chapter(g))
+ }
+}
+const action=(op,v)=>S.act('sea',op,v)
+const doBtn=(id,label,icon='anchor',kind='',v='')=>btn('seaDo',label,icon,kind,id+(v!==''?'/'+v:''))
+const opening=g=>unlocked(g)&&chapter(g)<7
+const storyLink=g=>unlocked(g)?btn('seaPage',chapter(g)===7?'Reread the last letter':chapter(g)?'Continue · The other Friday':'New chapter · The other Friday','letter',chapter(g)===7?'mini':'filled'):''
+function panel(){
+ const g=S.g,r=ride(g),l=log(g),on=aboard(g),mine=r?.pilot===g.me
+ if(S.dates.tag(g))return commands.playDate()
+ const best=i=>l.best?.[i]?clock(l.best[i]):'Set a time'
+ const card=(a,b)=>'<div class="waveCard"><b>'+esc(a)+'</b><span>'+esc(b)+'</span></div>'
+ const who=r?nameOf(g,r.pilot):''
+ const buttons=on?
+   (mine?card(boats[r.skin]+' · You’re steering','Aim with your movement controls. Sail through the flags to start a race, or fish anywhere.')+
+   (r.mode!=='free'?doBtn('free','Pause route · free sail','compass','mini'):'')+
+   '<div class="row">'+doBtn('race','East sprint · '+best(0),'dash','mini','0')+doBtn('race','West slalom · '+best(1),'dash','mini','1')+'</div>':
+   card(boats[r.skin]+' · '+who+' is steering','Fish from your seat. Give the boat a burst of speed, or ask for a turn at the helm.'))+
+   '<div class="row">'+btn('seaFish','Go fishing','anchor')+doBtn('boost','Speed burst','dash')+'</div>'+
+   (!g.solo&&r.crew===3?(mine?doBtn('swap','Let '+other(g).name+' steer','link','mini'):doBtn('ask','Ask to steer','link','mini')):'')+
+   (!g.solo&&r.crew!==3?btn('partner','Invite '+other(g).name+' aboard','link','mini'):''):
+   card('Bellwater Docks','Free sailing, fishing and two timed courses. The first aboard steers. Join your partner from anywhere in the bay.')+
+   (r?doBtn('board','Join '+who+' on '+boats[r.skin],'anchor','filled'):
+   '<div class="row">'+doBtn('board','Red Kite','anchor','filled','0')+doBtn('board','Honeybee','anchor','','1')+'</div>')
+ const fish=l.fish?.[g.me]||0
+ const stamps=species.map((s,i)=>'<span class="'+(fish&(1<<i)?'caught':'')+'">'+(fish&(1<<i)?I('check'):'')+s+'</span>').join('')
+ ui.open('boats',header('Bellwater · Launch club','Boats & fishing','anchor')+
+ '<div class="stack">'+storyLink(g)+buttons+
+ '<details class="coachClue"><summary>My catches · '+S.stampCount(fish)+'/8</summary><p>Reel when the float crosses the bright band. Fish east, west, in the north and off the pier. The very center gets the rarer catch.</p><div class="fishBook">'+stamps+'</div></details>'+
+ (on?doBtn('land','Back to the pier','back','mini'):btn('back','Back','back','mini'))+'</div>')
+}
+function letterPage(page){
+ const g=S.g,l=log(g),c=chapter(g),r=ride(g),mine=aboard(g)
+ if(!unlocked(g))return commands.caseFinish()
+ if(!c)return action('read')
+ page=Number.isInteger(page)?page:c===7?7:c===1?0:c===2?1:c===3?2:c
+ let line='',choices=''
+ if(page===7){
+   const steps=l.lights.map((j,i)=>nameOf(g,i)+' · '+inks[j]).join('   /   ')
+   line=steps+' · Your lanterns now float outside the harbor.'
+   choices=btn('back','Back to the bay','heart','filled')
+ }else if(page===3&&c===4)choices=btn('seaPage','Read Rumi’s question','letter','filled')
+ else if(page===4&&c===4){
+   choices=btn('seaGuess','The café band','music','','band')+btn('seaGuess','The night shift','clock','','crew')+btn('seaGuess','The two couriers','letter','','pair')+'<strong id="seaReply" role="status"></strong>'
+ }else if(page===6&&c===6){
+   const j=l.lights[g.me]
+   line=j>=0?'Your '+inks[j].toLowerCase()+' lantern is lit. '+other(g).name+' can add theirs from the story card.':'Pick the color of your lantern.'+(g.solo?' Your partner lights the other.':' You each light one.')
+   choices='<div class="row lamps">'+inks.map((k,i)=>doBtn('light',k,'star','mini lamp'+i+(i===j?' filled':''),String(i))).join('')+'</div>'+btn('back','Back to the bay','back','mini')
+ }else if(c===7)choices=btn('seaPage','Return to the ending','heart')
+ else if(!mine)choices=doBtn('embark',r?'Join '+nameOf(g,r.pilot)+' aboard':'Board Red Kite & follow the letter','anchor','filled')
+ else if(r.mode!=='letter')choices=r.pilot===g.me?doBtn('letter','Follow the letter','pin','filled'):doBtn('ask','Ask to steer','link','filled')
+ else choices=btn('back',c===5?'Sail to the pier':'Find mail float '+c+' of 3','compass','filled')
+ if(page===4&&c===4||page===6&&c===6){
+   if(!mine)choices=doBtn('embark',r?'Join the boat to answer':'Board to continue','anchor','filled')
+   else if(r.mode!=='letter')choices=r.pilot===g.me?doBtn('letter','Resume the letter','letter','filled'):doBtn('ask','Ask to steer','link','filled')
+ }
+ if(c===7&&page!==7)choices=btn('seaPage','Return to the ending','heart')
+ const history=[0,1,2,3,4,5,6,7].filter(i=>i!==page&&(i===0||i<=3&&c>i||i>=4&&c>=i))
+ const index=history.length?'<details class="coachClue"><summary>Earlier pages</summary><div class="stack">'+history.map(i=>btn('seaHistory',names[i],'letter','mini',i)).join('')+'</div></details>':''
+ const rhythm=(g.story.casefile?.lastSteps||[]).map(j=>['scuff','heel','toe'][j]).filter(Boolean)
+ const detail=page===7&&rhythm.length?' Your ending was '+rhythm.join(' and ')+'.':''
+ ui.open('seaLetter',header('Monday · The other Friday',names[page],'letter')+
+ '<p class="seaPaper">'+esc(letters[page]+detail)+'</p><div class="stack">'+(line?'<strong>'+esc(line)+'</strong>':'')+choices+index+'</div>')
+}
+Object.assign(commands,{
+ boats:panel,seaPage:()=>letterPage(),seaHistory:v=>letterPage(+v),
+ seaGuess:v=>{
+   if(v==='crew')return action('solve',v)
+   $('seaReply').textContent=v==='band'?'The musicians can come. Whose shifts never end before the last song?':'Your two tickets were already used. Who couldn’t leave work?'
+ },
+ seaDo:v=>{
+   const [id,k]=v.split('/'),g=S.g
+   if(id==='embark'){
+     if(!aboard(g))action('board','0')
+     if(!ride(g)||ride(g).pilot===g.me)action('letter')
+     if(ui.mode==='seaLetter')ui.close()
+     return
+   }
+   if(id==='ask'||id==='boost'||id==='land')ui.close()
+   action(id,k)
+ }
+})
+const meter=document.createElement('div')
+meter.id='reel';meter.hidden=true
+meter.innerHTML='<b>Reel inside the bright band</b><div><i></i><span></span></div>'
+$('hud').append(meter)
+const float=meter.querySelector('span'),zone=meter.querySelector('i')
+const invitation=document.createElement('button')
+invitation.id='boatJoin';invitation.dataset.cmd='boats';invitation.hidden=true
+$('mates').after(invitation)
+const castAt=(g)=>.5-.47*cos((g.clock-g.cast.at)*g.cast.rate)
+function fish(){
+ const g=S.g
+ if(!aboard(g))return
+ if(!g.cast){
+   g.cast={at:g.clock,center:.32+Math.random()*.44,rate:2.2+Math.random()*.78}
+   zone.style.left=(g.cast.center-.136)*100+'%'
+   sound.foley(.15,.81,.62,1.2,0,'splash')
+   g.uiAt=0;return
+ }
+ const d=abs(castAt(g)-g.cast.center)
+ g.cast=null;meter.hidden=true
+ if(d>.136){sound.foley(.04,.44,.48,1.6,0,'splash');return S.toast('It slipped away. Cast again and reel inside the band.',2300)}
+ const q=helm(g),area=q.z<0?3:q.x>14?1:q.x< -14?2:0
+ action('reel',String(area*2+(d<.06?1:0)))
+}
+commands.seaFish=()=>{ui.close();S.g.cast=null;fish()}
+function prompt(g){
+ if(!aboard(g))return null
+ const r=ride(g),c=chapter(g)
+ const pick=()=>({id:'skiff',kind:'boat',label:g.cast?'Reel in':'Cast a line',op:'fish'})
+ if(g.cast)return pick()
+ if(r.mode==='letter'&&unlocked(g)){
+   if(c===4||c===6)return {id:'skiff',kind:'boat',label:c===4?'Answer Rumi':'Light a lantern',op:'page'}
+   if(reach(g))return {id:'skiff',kind:'boat',label:c===5?'Unfold the floor':'Open mail float',op:'lift'}
+ }
+ if(r.mode==='race')return {id:'skiff',kind:'boat',label:r.boost>g.clock-2.7?'Recharging…':'Speed burst',op:'boost'}
+ return pick()
+}
+function use(g,q){
+ if(q.op==='fish')return fish()
+ if(q.op==='page')return letterPage()
+ if(q.op==='lift')return action('lift',String(chapter(g)))
+ if(q.op==='boost')return action('boost')
+ panel()
+}
+function objective(g,i){
+ const r=ride(g),c=chapter(g),on=aboard(g,i)
+ if(!on){
+   if(!unlocked(g,i)||c===7||g.story.again||g.track)return null
+   return {chapter:'The other Friday',boat:true,objective:!c?'Posy found a note from Tuck. Tap here to read it.':r?'Tap here to rejoin the crew.':'Tap here to continue Tuck’s delivery at the pier.',targets:[]}
+ }
+ const mine=i===r.pilot
+ const lead=mine?(S.controls.device==='touch'?'Steer with the stick.':S.controls.device==='pad'?'Steer with the left stick.':'Steer with '+['W','A','S','D'].map(k=>S.controls.label('Key'+k)).join('')+'.'):(nameOf(g,r.pilot)+' steers.')
+ let title=boats[r.skin]+' · '+(mine?'Helm':'Crew'),objective=lead+' Cast anywhere. Tap Boat for races and fishing.'
+ if(r.mode==='race'){
+   title='Gate '+(r.step+1)+' / '+courses[r.course].length+(r.start==null?' · Ready':' · '+clock((g.clock-r.start)*1000))
+   objective=mine?'Sail between the flags. Use a speed burst on straights.':'Help '+nameOf(g,r.pilot)+' by timing bursts on straight runs.'
+ }else if(r.mode==='letter'){
+   title='The other Friday'
+   objective=!unlocked(g,i)?'Finish Friday in the casebook to read the letter.':c===4?'Open the letter and answer Rumi.':c===6?'Tap here and pick your lantern color.':reach(g)?(c===5?'Unfold the floor beside the pier.':'Open the green mail float beside you.'):(c===5?'Follow the arrow back to Bellwater.':lead+' Follow the arrow to mail float '+c+' of 3.')
+ }
+ if(g.cast)objective='Reel in when the marker meets the band. Aim for the center for a rare catch.'
+ return {boat:true,chapter:title,objective,targets:[]}
+}
+function hud(g){
+ const on=aboard(g),r=ride(g)
+ meter.hidden=!on||!g.cast||ui.visible||g.photo||!!g.cin
+ if(!meter.hidden)float.style.left=castAt(g)*100+'%'
+ invitation.hidden=!!(!r||on||g.solo)
+ if(!invitation.hidden)S.text('boatJoin','Join '+other(g).name+' aboard')
+ for(const [id,tag,cmd,label,icon] of [['wings','pier','seaDo','Pier','compass'],['emoteButton','deck','boats','Boat','anchor']]){
+   const node=$(id)
+   if(on){
+     if(node.dataset.tag!==tag){node.innerHTML=I(icon)+label;node.dataset.tag=tag}
+     node.dataset.cmd=cmd;node.dataset.val=id==='wings'?'land':''
+   }else if(node.dataset.cmd==='seaDo'||node.dataset.cmd==='boats'){
+     node.dataset.cmd=id==='wings'?'fly':'emotes';node.dataset.val='';node.dataset.tag=''
+   }
+ }
+}
+function deck(g,world,t,dt){
+ const r=ride(g),victory=chapter(g)===7
+ if(!r&&!g.hadSkiff&&!victory)return
+ g.hadSkiff=!!r
+ const v=world.fleet(),p=r&&helm(g),w=v.wake
+ v.moored.forEach((m,i)=>m.visible=r?.skin!==i)
+ v.hulls.forEach((m,i)=>m.visible=r?.skin===i)
+ for(const m of v.marks)m.visible=false
+ w.visible=false
+ v.lamps.forEach((m,i)=>{
+   m.visible=victory
+   if(!victory)return
+   const a=i*2*PI/v.lamps.length,time=t*.77+i*1.59
+   const col=[0xffac49,0x67f6ed,0xff6991][log(g).lights[i%2]]
+   m.material.color.setHex(col);m.children[0].material.color.setHex(col)
+   const trail=clamp((g.clock-(log(g).finished||0))*.21,0,1)
+   const radius=3.54+trail*1.2+.21*cos(time)
+   m.position.set(radius*cos(a)*1.22,-.534+.05*sin(t*2+i),35.3+radius*sin(a))
+   if(p&&dist(m.position,p)<2.66)m.visible=false
+   m.rotation.z=.074*cos(time)
+   m.scale.setScalar(1.17+.13*sin(time))
+ })
+ for(const q of v.tackle)q.rod.visible=q.catchArt.visible=false
+ if(!r){g.cameraBoat=null;return}
+ const hull=v.hulls[r.skin],k=g.cameraBoat
+ const snap=!k||dist(k,p)>5,alpha=snap?1:S.damp(r.pilot===g.me?32:14,dt)
+ const a=snap?p.yaw:k.a+S.angle(k.a,p.yaw)*alpha
+ const x=snap?p.x:S.lerp(k.x,p.x,alpha),z=snap?p.z:S.lerp(k.z,p.z,alpha)
+ const b=S.prefs.motion?0:sin(t*1.84)*.041,roll=S.prefs.motion?0:sin(t*1.52)*.024
+ hull.position.set(x,-.55+b,z);hull.rotation.set(roll,a-PI/2,0,'YXZ')
+ g.cameraBoat={x,z,a,y:.294+b}
+ for(const i of [0,1]){
+   if(!aboard(g,i))continue
+   const {rod,catchArt}=v.tackle[i],d=i===r.pilot?.539:-.884
+   if(i===g.me&&g.cast){
+     rod.visible=true;rod.position.set(x+sin(a)*d,.294+b,z+cos(a)*d)
+     rod.rotation.set(.024*sin(5*t),a-PI/2,0,'YXZ')
+   }
+   const jump=(g.clock-g.caughtAt?.[i])/1.26
+   if(jump>=0&&jump<1){
+     const dy=sin(PI*jump),offset=(i?1:-1)*(2.79-.84*dy)
+     catchArt.visible=true
+     catchArt.position.set(x+sin(a)*d+cos(a)*offset,-.41+2.27*dy,z+cos(a)*d-sin(a)*offset)
+     catchArt.rotation.set(.1*sin(17*jump),.32*sin(PI*jump),1.2-2.4*jump,'YXZ')
+   }
+ }
+ if(p.speed>.55){
+   w.visible=true;w.position.set(x,-.462,z);w.rotation.y=a-PI/2
+   w.scale.set(.56+.048*p.speed,1,.88+.16*sin(t*9))
+ }
+ const to=destination(g)
+ if(to){
+   if(r.mode==='race'){
+     const prev=courses[r.course][r.step-1]||[to.x,29],dir=atan2(to.x-prev[0],to.z-prev[1])
+     for(let i=0;i<2;i++){
+       const m=v.marks[i],f=(i?1:-1)*3.98
+       m.visible=true;m.position.set(to.x+cos(dir)*f,-.55+.06*sin(t*2+i),to.z-sin(dir)*f);m.rotation.y=dir
+     }
+   }else{
+     const m=v.marks[2]
+     m.visible=dist(p,to)>2.45;m.position.set(to.x,-.55+.09*sin(t*2),to.z);m.rotation.y=t*.62
+   }
+ }
+}
+function seat(g,state,i){
+ const r=ride(g),k=g.cameraBoat
+ if(!r||!k||!aboard(g,i)||g.cin)return false
+ const pilot=r.pilot===i,offset=pilot?.539:-.884
+ Object.assign(state,{x:k.x+sin(k.a)*offset,y:k.y,z:k.z+cos(k.a)*offset,yaw:k.a,speed:0,action:'sit',age:2,grounded:true,flying:false,airspeed:0,look:pilot?.08:-.28})
+ return true
+}
+S.boats={pier,aboard,water,valid,handle,event,progress,step,deck,seat,prompt,use,hud,objective,storyLink,
+ target:g=>aboard(g)?destination(g):null,open:()=>{const g=S.g;if(!aboard(g)&&opening(g)||aboard(g)&&ride(g).mode==='letter'&&unlocked(g))return letterPage();panel()}}
+})(window.S,StarWorld)
+
+</script>
+<script>
+// Invites and sealed guesses last for one room. Only the scorecard is saved.
+;(function(S){
+'use strict'
+const {ui,esc,I,$,sound,dist}=S,{commands,btn,header}=ui
+const cards=[
+ ['We missed the last ferry. What would I do?','Build a blanket fort','Borrow a rowboat','Dance on the pier'],
+ ['Which would I keep in my pocket?','A note from you','Our first ticket','A tiny shell'],
+ ['Three hours until sunrise. Where do I take you?','The bakery roof','The quiet beach','The observatory'],
+ ['What would make me laugh first?','Your worst dance','A dramatic reading','A terrible pickup line'],
+ ['Which date would I plan in secret?','Picnic under the stars','A midnight swim','Cooking together'],
+ ['Which of us gets the map?','Me, obviously','You, please','Let’s get lost'],
+ ['I have one wish for this weekend. What is it?','Sleep in together','Take a road trip','Stay up talking'],
+ ['What would I put in a time capsule for us?','A voice note','A goofy picture','A letter to future us'],
+ ['If we opened a shop here, what would I sell?','Fresh pastries','Handmade clothes','Tiny boats'],
+ ['If we could fly anywhere tonight, what do I want?','A snowy cabin','A city full of lights','A warm island'],
+ ['A song comes on in an empty café. What do I do?','Ask you to dance','Sing every word','Steal your dessert'],
+ ['What kind of surprise would I pick?','A handwritten letter','A day planned for me','An unexpected visit'],
+ ['What do I want on a rainy afternoon?','A movie marathon','A pillow fight','Matching mugs of cocoa'],
+ ['Where do I want our next photo?','On a boat','Under the stars','With all our pets'],
+ ['A puppy follows us home. What do I name it?','Waffles','Captain','Button']
+]
+const game=g=>g.book.play
+const tag=g=>game(g)?.mode==='tag'
+const name=(g,i)=>g.p[i].name
+const send=(op,v)=>S.act('play',op,v)
+const pop=(op,label,icon,style='',val='')=>btn('playDo',label,icon,style,op+(val!==''?'/'+val:''))
+const caption=t=>t==='tag'?'Heart tag':'Know me?'
+const brief='Four 16-second rounds in Post Office Square. Catch your partner by running close. You trade sides each round. One point for a catch or escape. Both players move to the square.'
+function handle(g,i,op,v,queue){
+ if(g.solo||g.cin)return
+ const p=game(g),other=1-i,bit=1<<i
+ const tell=(event,data={})=>queue(g,[{type:'play',event,by:i,...data}])
+ if(op==='stop'&&p){delete g.book.play;delete g.answers;return tell('stop')}
+ if(g.pending)return
+ if(op==='invite'&&!p&&(v==='tag'||v==='quiz')){
+   if(v==='tag'&&g.book.ride)return
+   g.book.play={mode:'offer',kind:v,by:i}
+   return tell('invite')
+ }
+ if(!p)return
+ if(op==='accept'&&p.mode==='offer'&&p.by!==i){
+   if(p.kind==='tag'&&g.book.ride)return tell('pier')
+   p.mode=p.kind;p.score=[0,0];p.round=0
+   if(p.mode==='tag'){
+     p.chaser=p.by;p.start=g.clock+3
+     return tell('start')
+   }
+   p.card=(g.book.dates?.next||0)%cards.length;p.sealed=0;g.answers=[]
+   return tell('question')
+ }
+ if(p.mode!=='quiz')return
+ if(op==='seal'&&!p.reveal&&!(p.sealed&bit)&&typeof v==='string'&&/^[0-2]{2}$/.test(v)){
+   g.answers[i]=v;p.sealed|=bit
+   if(p.sealed!==3)return tell('sealed')
+   p.reveal=g.answers;p.ready=0;delete g.answers
+   for(const j of [0,1])if(p.reveal[j][1]===p.reveal[1-j][0])p.score[j]++
+   const d=g.book.dates??={}
+   d.next=(p.card+1)%cards.length
+   if(p.round===4)d.quiz=p.score.slice()
+   return tell('reveal')
+ }
+ if(op==='more'&&p.reveal&&p.round<4){
+   p.ready|=bit
+   if(p.ready!==3)return tell('ready')
+   p.card=(p.card+1)%cards.length;p.round++;p.sealed=0;delete p.reveal;g.answers=[]
+   return tell('question')
+ }
+}
+function progress(g,queue){
+ const p=game(g)
+ if(!tag(g)||g.clock<p.start)return
+ const catchIt=dist(...g.p)<1.54
+ if(!catchIt&&g.clock<p.start+16)return
+ const winner=catchIt?p.chaser:1-p.chaser
+ p.score[winner]++;p.round++;p.chaser=1-p.chaser;p.start=g.clock+3
+ if(p.round>=4){
+   p.mode='result'
+   ;(g.book.dates??={}).tag=p.score.slice()
+ }
+ queue(g,[{type:'play',event:'round',winner,catchIt}])
+}
+function reset(g){
+ for(const h of g.p){
+   h.room='';h.outside=null
+   const at=S.motion.validSpot(h.id?3:-3,4,1.7)
+   S.motion.landed(h,at?.x??(h.id?.92:-.92),at?.z??4)
+   h.yaw=h.id?-Math.PI/2:Math.PI/2
+ }
+ g.cam.yaw=0;g.cam.pitch=.94;g.approach=null;g.bufferUntil=0;g.sent=0;g.uiAt=0
+ S.controls.clear();S.renderer.current.reset()
+}
+function event(g,e){
+ const p=game(g),self=e.by===g.me,open=ui.mode==='play'
+ g.uiAt=0
+ if(e.event==='pier')return S.toast('Go ashore before starting a chase.')
+ if(e.event==='stop'){
+   g.pick=''
+   if(open)ui.close()
+   return S.toast('Back to the bay.',1800,true,'play')
+ }
+ if(!p)return
+ if(e.event==='invite'&&!self){
+   sound.play('wave')
+   if(!open)S.toast(name(g,e.by)+' invited you to '+caption(p.kind)+'.',2500,true,'play')
+ }
+ if(e.event==='start'||e.event==='round'){
+   S.dismissToast('play')
+   if(e.event==='round'){
+     sound.play('heart')
+     S.renderer.current.effect({fx:'heart',by:e.winner,id:'player'},g.p[e.winner])
+     S.toast(name(g,e.winner)+(e.catchIt?' got the tag!':' got away!'),1750)
+   }
+   if(open)ui.close()
+   if(tag(g)){reset(g);return}
+   if(!ui.visible)panel()
+   return
+ }
+ if(e.event==='question'){g.pick='';sound.play('open')}
+ if(e.event==='reveal')sound.play('solve')
+ if(open&&(self||e.event!=='sealed')||self&&!ui.visible&&e.event==='question')panel()
+}
+function score(g,x){
+ return esc(name(g,0))+' '+x[0]+'   ·   '+esc(name(g,1))+' '+x[1]
+}
+function panel(){
+ const g=S.g,p=game(g),i=g.me,o=1-i,n=esc(name(g,o)),d=g.book.dates||{}
+ if(g.solo)return
+ S.dismissToast('play')
+ let title='Play together',text='',label='You & '+name(g,o)
+ if(!p){
+   text='<div class="waveCard"><b>Know me?</b><span>Answer five date questions. Guess what '+n+' chose before you both turn the cards over.</span></div>'+
+   pop('invite','Invite to Know me?','heart','filled','quiz')+
+   '<div class="waveCard"><b>Heart tag</b><span>'+brief+'</span></div>'+
+   (g.book.ride?btn('boats','Go ashore to play tag','anchor'):pop('invite','Invite to Heart tag','dash','','tag'))+
+   (d.quiz?'<small>Last quiz · '+score(g,d.quiz)+'</small>':'')+(d.tag?'<small>Last chase · '+score(g,d.tag)+'</small>':'')
+ }else if(p.mode==='offer'){
+   title=caption(p.kind)
+   const mine=p.by===i
+   text='<strong>'+(mine?'Waiting for '+n:n+' wants to play')+'</strong><p>'+(p.kind==='tag'?brief:'Pick what you like, then predict your partner’s answer. Both picks stay hidden until you both finish. Five rounds.')+'</p>'+
+     (mine?'':pop('accept',p.kind==='tag'?'Meet in the square & start':'Let’s play','heart','filled'))+pop('stop',mine?'Withdraw invite':'Not now','back','mini')
+ }else if(p.mode==='quiz'){
+   const q=cards[p.card],ready=!!(p.ready&(1<<i)),answer=p.reveal
+   label='Know me? · '+(p.round+1)+' / 5 · '+score(g,p.score)
+   title=q[0]
+   if(answer){
+     text=[i,o].map(j=>'<div class="waveCard"><b>'+name(g,j)+' chose “'+esc(q[+answer[j][0]+1])+'”</b><span>'+name(g,1-j)+(answer[1-j][1]===answer[j][0]?' guessed it!':' guessed “'+esc(q[+answer[1-j][1]+1])+'”.')+'</span></div>').join('')
+     if(p.round===4)text+='<strong>'+p.score.reduce((a,b)=>a+b,0)+' of 10 guesses right together.</strong>'
+     else text+=ready?'<strong>Waiting for '+n+'.</strong>':pop('more','Next question','arrow','filled')
+   }else if(p.sealed&(1<<i))text='<div class="waveCard"><b>Picks locked</b><span>Waiting for '+n+'. You can wander while they choose.</span></div>'
+   else{
+     const guess=!!g.pick
+     text='<strong>'+(guess?'What would '+n+' pick?':'First, your own answer.')+'</strong>'+
+       q.slice(1).map((s,j)=>btn('pickDate',s,guess?'heart':'letter','',j)).join('')+
+       (guess?btn('pickDate','Change my answer','back','mini','undo'):'')
+   }
+   text+=pop('stop',p.round===4&&answer?'Done':'End quiz','back','mini')
+ }else{
+   const end=p.mode==='result'
+   title=end?p.score[0]===p.score[1]?'A tie!':name(g,+(p.score[1]>p.score[0]))+' wins!':'Heart tag'
+   text='<div class="waveCard"><b>'+score(g,p.score)+'</b><span>'+(end?'Four rounds complete.':brief+' The clock keeps running.')+'</span></div>'+
+   (end?'':btn('back','Back to the chase','dash','filled'))+pop('stop',end?'Done':'End chase','back','mini')
+ }
+ ui.open('play',header(label,title,'heart')+'<div class="stack">'+text+'</div>')
+}
+commands.playDate=panel
+commands.playDo=v=>{const [op,k]=v.split('/');send(op,k)}
+commands.pickDate=v=>{
+ const g=S.g
+ if(v==='undo'||!g.pick){g.pick=v==='undo'?'':v;return panel()}
+ send('seal',g.pick+v)
+}
+const ribbon=document.createElement('button')
+ribbon.id='playDate';ribbon.dataset.cmd='playDate';ribbon.hidden=true;$('mates').after(ribbon)
+function hud(g){
+ const p=game(g)
+ ribbon.hidden=!p||tag(g)
+ if(ribbon.hidden)return
+ S.text('playDate',p.mode==='offer'?(p.by===g.me?'Invite sent':caption(p.kind)+' · Reply'):p.mode==='result'?'See the score':p.reveal?'Reveal your picks':'Know me? · '+(p.round+1)+'/5')
+}
+function objective(g,i){
+ const p=game(g)
+ if(!tag(g))return
+ const left=Math.ceil(p.start-g.clock),me=p.chaser===i
+ return {play:true,chapter:'Heart tag · '+(p.round+1)+'/4 · '+p.score[0]+'–'+p.score[1],objective:(left>0?'Start in '+left+' · ':maxTime(left)+' s · ')+(me?'Chase '+name(g,1-i)+'! Get close to tag.':'Run! Stay away from '+name(g,1-i)+'.')+' Stay in the square.',targets:[]}
+}
+function maxTime(t){return Math.max(0,16+t)}
+function move(g,p,dt,input,fx){
+ const x=p.x,z=p.z,t=game(g)
+ S.motion.move(p,dt,g.clock<t.start?{}:{...input,fast:true},g.clock,fx)
+ if(Math.abs(p.x)>9.5||Math.abs(p.z)>9.5){
+   p.x=x;p.z=z;p.vx=p.vz=0;p.speed=0
+   if(!(g.edgeAt>g.clock)){g.edgeAt=g.clock+2;S.toast('Turn back into the square.',1100)}
+ }
+}
+S.dates={tag,handle,event,progress,hud,objective,move}
 })(window.S)
 
 </script>
@@ -35267,6 +36171,7 @@ function validNotebook(b){
  }
  const letters=x=>pair(x,v=>v==null||typeof v==='string')
  if(b.post!=null&&!letters(b.post)||b.letters!=null&&(!record(b.letters)||!Object.values(b.letters).every(letters)))return false
+ if(!S.boats.valid(b.seaLog)||b.ride!=null)return false
  if(b.dinner!=null&&!pair(b.dinner,v=>v==null||record(v)))return false
  if(b.display!=null&&(!pair(b.display.prints,v=>typeof v==='string')||!pair(b.display.knit,v=>typeof v==='string')))return false
  const a=b.air
@@ -35327,6 +36232,7 @@ function archive(g,force=false){
  const now=frameTime()
  if(!force&&now-g.savedAt<2200)return
  const p=g.p.map((b,i)=>{
+   if(S.boats.aboard(g,i))return {x:i?.78:-.78,z:28.34,yaw:PI,wing:b.wing}
    const u=homeFor(b),pt=M.validSpot(u.x,u.z,4)
    if(pt&&abs(pt.x)<75&&abs(pt.z)<65){
       const pos={x:pt.x,z:pt.z,yaw:b.yaw,wing:b.wing}
@@ -35341,7 +36247,8 @@ function archive(g,force=false){
  const scene=g.cin||g.pending
  const pending=scene&&!scene.replay?{key:scene.key,post:scene.post,fx:scene.fx,reveal:scene.reveal,again:scene.again}:null
  S.trials.checkpoint(g)
- const data={story,version:3,at:Date.now(),clock:g.clock,p,visits:g.visits,keeps:g.keeps,rings:g.rings,duet:g.duet,saw:g.saw,book:g.book,pending}
+ const {ride,play,...book}=g.book
+ const data={story,version:3,at:Date.now(),clock:g.clock,p,visits:g.visits,keeps:g.keeps,rings:g.rings,duet:g.duet,saw:g.saw,book,pending}
  const key=savedKey(g.solo,g.me)
  const failed=!save(key,data)
  // Keep a second usable checkpoint in this browser, independent of the other mode.
@@ -35574,6 +36481,8 @@ function events(g,batch){
  for(let e of batch){
    if(!(e.who==null||e.who==='both'||e.who===g.me))continue
    if(e.type==='wild'){S.wildlife?.offer?.(g,e.id,e.by);continue}
+   if(e.type==='play'){S.dates.event(g,e);continue}
+   if(e.type==='boat'){S.boats.event(g,e);continue}
    if(e.type==='case'){S.casefile?.event?.(g,e);continue}
    if(e.type==='atlasRoute'){S.atlasRoute?.event(g,e);continue}
    if(e.type==='book'){S.field?.refresh(g,e);continue}
@@ -35639,7 +36548,7 @@ function queue(g,batch=[],also={}){
     const key=film.keyFor(x)
     if(key==='end'){S.dismissToast('signature');S.gallery.depart(g);S.album.bind(g)}
     let post=batch.filter(e=>e.type!=='fx')
-    if(key==='secret')post=post.map(e=>e.type==='dialog'?{...e,title:'Only two minutes',text:'They wanted more time together. Try the brass instruments beside the light. One steers the beam, one sends a reply.'}:e)
+    if(key==='secret'&&!g.solo)post=post.map(e=>e.type==='dialog'?{...e,title:'Only two minutes',text:'They wanted more time together. Papi, read your flashes at the west beam. Gabriella, name the shore at the east signal. Aim at that shore and send the flashes in reverse.'}:e)
     if(g.offer){
       also.offer=null;also.reason='A new chapter is ready. Replay later from Memories.'
       receiveOffer(g,null,also.reason)
@@ -35764,6 +36673,8 @@ function cinema(g){
 
 function near(g){
  const p=g.p[g.me]
+ if(S.dates.tag(g))return []
+ if(!g.cin&&S.boats.aboard(g))return [S.boats.prompt(g)]
  if(!p.grounded||p.flying||p.launch||g.cin)return []
  const room=page(p.room),opts=[]
  function add(o,rad,label,kind,obj,key,score=0){
@@ -35815,6 +36726,7 @@ function near(g){
      if(!view.visible)continue
      add(q,q.radius,S.casefile?.exterior?.(g,q.id)||view.label,'story',q,null,q.kind==='secret'||q.kind==='scrap'?-.55:0)
    }
+   add(S.boats.pier,2.54,g.book.ride?'Join the boat':'Board a boat','boat',S.boats.pier,'boatPier',-.4)
    const wild=S.wildlife?.closest?.(g,p)
    if(wild)add(wild,3.41,wild.verb,'wildlife',wild,wild.id,.6)
    for(const pet of S.pets?.near(g,p)||[]){
@@ -35917,7 +36829,7 @@ function travel(g,d){
 }
 function interact(q){
  const g=S.g,p=g?.p[g.me]
- if(!g||handsOff(g))return
+ if(!g||handsOff(g)||S.dates.tag(g))return
  q=q||closest(g)
  if(!q){
    if(p.flying)S.act('fly')
@@ -35930,6 +36842,7 @@ function interact(q){
  if(g.useAt>=0&&tap-g.useAt<155)return
  g.useAt=tap;g.helpUntil=0;g.approach=null
  g.selected=null
+ if(q.kind==='boat')return S.boats.use(g,q)
  if(q.kind==='animal')return S.pets.open(q.id)
  if(q.kind==='wildlife')return S.act('wild',q.id)
  if(q.kind==='story'&&S.casefile?.outside?.(g,q.id))return
@@ -35983,6 +36896,9 @@ function handle(g,who,cmd,id,val,was){
    if(!p.room&&p.grounded&&!p.flying&&S.wildlife?.accepts?.(g,id,who))return queue(g,[{type:'wild',id,by:who}])
    return
  }
+ if(cmd==='play')return S.dates.handle(g,who,id,val,queue)
+ if(S.dates.tag(g))return
+ if(cmd==='sea')return S.boats.handle(g,who,id,val,queue)
  if(cmd==='case')return S.casefile?.handle?.(g,who,id,val,queue)
  if(cmd==='atlasRoute')return S.atlasRoute?.handle(g,who,id,val,queue)
  if(cmd==='jam')return S.crabs.handle(g,who,id,queue)
@@ -36034,6 +36950,12 @@ function act(cmd,id='',val){
  const g=S.g
  if(!g?.active||g.cin||g.suspended)return
  const p=g.p[g.me]
+ if(S.dates.tag(g)&&cmd!=='play')return
+ if(S.boats.aboard(g)){
+   if(cmd==='fly')return act('sea','land')
+   if(cmd==='jump')return act('sea','boost')
+   if(cmd==='use'&&id||cmd==='hug')return
+ }
  if(cmd==='fly'){
    g.approach=null
    if(p.room)return S.toast('Step outside to unfold your wings.')
@@ -36172,6 +37094,9 @@ function meet(){
  const g=S.g,p=g.p[g.me],q=g.p[1-g.me]
  ui.close()
  if(g.cin)return
+ if(S.dates.tag(g))return S.toast('Finish Heart tag first.')
+ if(S.boats.aboard(g))return S.toast('You’re on the boat. Tap Pier to go ashore.')
+ if(S.boats.aboard(g,1-g.me))return act('sea','board')
  if(g.solo){
    if(p.room)setRoom(g,q,pointById(p.room))
    else{if(q.room)setRoom(g,q,null);const n=M.validSpot(p.x+1,p.z,3);if(n)M.landed(q,n.x,n.z);else{M.landed(q,p.x,p.z);q.flying=true;q.grounded=false;q.hover=p.hover;q.y=p.y}}
@@ -36207,6 +37132,9 @@ function sendMove(g,force=false){
 }
 function progress(g,dt){
  if(g.guest||g.pending||g.cin||g.suspended||g.now()<g.startAt)return
+ S.dates.progress(g,queue)
+ if(S.dates.tag(g))return
+ S.boats.progress(g,queue)
  S.atlasRoute?.progress(g,queue)
  S.trials.progress(g,queue)
  const pts=out(g)
@@ -36239,6 +37167,7 @@ function physics(g,dt,paused){
  const p=g.p[g.me],q=g.p[1-g.me]
  let input=paused?{}:S.controls.input(g,dt)
  if(g.cin)return
+ if(S.boats.step(g,dt,input))return
  if(!paused&&g.approach)S.guide.walk(g,p,input)
  if(!paused)S.trials.adjust(g,p,input,dt)
  const dancing=S.supper.steps(g,input,paused)
@@ -36255,10 +37184,11 @@ function physics(g,dt,paused){
    if(kind==='takeoff'||kind==='land')g.entered=g.clock
  }
  for(let i=0;i<parts;i++){
-   M.move(p,dt/parts,input,g.clock,fx)
+   if(S.dates.tag(g))S.dates.move(g,p,dt/parts,input,fx)
+   else M.move(p,dt/parts,input,g.clock,fx)
    if(g.solo&&dancing)M.move(q,dt/parts,dancing[1],g.clock)
    else if(g.solo)M.companion(q,p,g.story,dt/parts,g.clock)
-   M.separate(g,dt/parts)
+   if(!S.boats.aboard(g,1-g.me))M.separate(g,dt/parts)
  }
  if(!g.solo){
   const idle=(now()-g.rxAt)/1000
